@@ -59,6 +59,7 @@ h2{margin:0;font-family:var(--display);font-size:17px;font-weight:700;letter-spa
 .hscroll{display:flex;gap:12px;overflow-x:auto;margin:0 -22px;padding:0 22px 4px;scrollbar-width:none}
 .hscroll::-webkit-scrollbar{display:none}
 .pill{flex-shrink:0;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:500;white-space:nowrap;transition:background .2s,color .2s}
+.pill .pstar{color:var(--accent)}.pill.on .pstar{color:inherit}
 .pill.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-weight:700}
 .pill.sm{height:32px;padding:0 12px;font-size:13px}
 .serif{font-family:var(--serif)}
@@ -366,6 +367,7 @@ function friendIds(){
 }
 function syncFriendSubs(){
   const want=new Set(friendIds()),f=F();
+  publishProfile();
   for(const id of Object.keys(SOC.profUnsubs))if(!want.has(id)){SOC.profUnsubs[id]();delete SOC.profUnsubs[id];delete SOC.friendProfiles[id]}
   for(const id of want)if(!SOC.profUnsubs[id])SOC.profUnsubs[id]=f.onSnapshot(pdoc(id),s=>{SOC.friendProfiles[id]=s.exists()?s.data():{};afterSocialChange()},socErr);
 }
@@ -394,7 +396,7 @@ function relationWith(uid){
 function publishProfile(){
   if(!socOK()||!SOC.loaded||!S)return;
   const p=SOC.profile||{}, last=S.readDays.length?S.readDays[S.readDays.length-1]:'';
-  const want={name:USER.name,streak:streak(),best:S.best,lastRead:last};
+  const want={name:USER.name,streak:streak(),best:S.best,lastRead:last,days:S.readDays.length,chapters:S.chaptersRead,friends:friendIds().length,groups:0};
   if(Object.keys(want).every(k=>p[k]===want[k]))return;
   F().setDoc(pdoc(USER.uid),{...want,updatedAt:F().serverTimestamp()},{merge:true}).catch(socErr);
 }
@@ -413,7 +415,7 @@ async function handleTaken(h){
   const s=await F().getDoc(F().doc(fb.db,'usernames',h));
   return s.exists()&&(!USER||s.data().uid!==USER.uid);
 }
-const SOCIAL_VIEWS=['inicio','comunidade','perfil','addFriend','handle'];
+const SOCIAL_VIEWS=['inicio','comunidade','perfil','addFriend','handle','amigo'];
 function afterSocialChange(){
   if(U.pendingAdd&&SOC.loaded&&S){const h=U.pendingAdd;U.pendingAdd=null;U.prevView='comunidade';U.view='addFriend';U.find={q:h};render();A.findFriend();return}
   if(S&&SOC_VIEWS_OK())render(true);
@@ -421,13 +423,56 @@ function afterSocialChange(){
 const SOC_VIEWS_OK=()=>SOCIAL_VIEWS.includes(U.view)&&!(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName));
 function inviteLink(){const h=myHandle();return location.origin+location.pathname+(h?`?amigo=${encodeURIComponent(h)}`:'')}
 
+/* Conquistas: as mesmas para mim e para os amigos */
+function achievements(st){
+  const best=st.best||0, months=Math.floor(best/30), fr=st.friends||0, gr=st.groups||0;
+  return [
+    {key:'week',icon:'flame',num:'7',on:best>=7,title:'7 dias seguidos',sub:best>=7?'Conquistada':`${Math.min(best,7)}/7 dias`},
+    {key:'friends',icon:'users',num:'',on:fr>=1,title:'Fazer amigos',sub:fr>=1?`${fr} ${fr===1?'amigo':'amigos'}`:'Adicione 1 amigo'},
+    {key:'months',icon:'',num:String(Math.max(months,1)),on:months>=1,title:months>=1?`${months} ${months===1?'mês seguido':'meses seguidos'}`:'1 mês seguido',sub:months>=1?`Próxima: ${months+1} ${months+1===1?'mês':'meses'}`:`${Math.min(best,30)}/30 dias`},
+    {key:'group',icon:'book',num:'',on:gr>=1,title:'Entrar em um grupo',sub:gr>=1?'Conquistada':'Em breve'}
+  ];
+}
+function achievementsGrid(list){
+  return `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${list.map(a=>`
+    <div class="card" style="border-radius:20px;padding:14px;display:flex;align-items:center;gap:12px;${a.on?'':'opacity:.55'}">
+      <span style="width:46px;height:46px;border-radius:15px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:${a.num.length>1?16:19}px;
+        ${a.on?'background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-text);box-shadow:0 6px 18px var(--glow)':'background:var(--surface2);color:var(--muted)'}">
+        ${a.icon?`<span style="display:flex;position:relative">${ic(a.icon,22,a.icon==='flame'?{fill:'currentColor'}:{sw:2})}${a.num?`<span style="position:absolute;right:-9px;bottom:-7px;font-size:11px;font-weight:800">${a.num}</span>`:''}</span>`:a.num}</span>
+      <span style="min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:700;line-height:1.25">${a.title}</span><span class="muted" style="font-size:12px">${a.sub}</span></span>
+    </div>`).join('')}</div>`;
+}
+function statsGrid(items){
+  return `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${items.map(([v,l])=>`<div class="card" style="border-radius:20px;padding:16px"><div style="font-family:var(--display);font-size:24px;font-weight:800;letter-spacing:-.02em">${v}</div><div style="font-size:13px;margin-top:2px" class="muted">${l}</div></div>`).join('')}</div>`;
+}
+const dias=n=>`${n} ${n===1?'dia':'dias'}`;
+function vAmigo(){
+  const id=U.friendUid, f=friends().find(x=>x.uid===id);
+  const back=`<div class="row" style="padding:14px 12px 6px"><button class="icon-btn" style="color:var(--text)" data-a="go" data-v="${U.prevView||'comunidade'}" aria-label="Voltar">${ic('left',22,{sw:1.8})}</button></div>`;
+  if(!f)return `<div class="fade">${back}<div class="pad" style="padding-top:6px">${emptyCard('users','Amigo não encontrado','Essa pessoa não está mais na sua lista de amigos.','Voltar','goComunidade')}</div></div>`;
+  const p=SOC.friendProfiles[id]||{};
+  return `<div class="fade" style="display:flex;flex-direction:column;min-height:100%">${back}
+  <div class="pad" style="padding-top:0;gap:24px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+      <span class="avatar" style="width:84px;height:84px;background:${avatarVar(id)};font-size:28px;box-shadow:0 0 0 3px var(--bg),0 0 0 5px ${f.readToday?'var(--accent)':'var(--line)'}">${esc(initialsOf(f.name))}</span>
+      <h1 style="margin-top:6px;font-size:22px">${esc(f.name)}</h1>
+      ${f.handle?`<p style="margin:0;font-size:15px;font-weight:600;color:var(--accent-ink)">@${esc(f.handle)}</p>`:''}
+      <span style="display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;background:var(--surface);border:1px solid var(--line);font-size:13px;font-weight:600;${f.readToday?'color:var(--accent)':'color:var(--muted)'}">${f.readToday?'<span class="dot"></span>Leu hoje':'Ainda não leu hoje'}</span>
+    </div>
+    ${statsGrid([[dias(f.streak),'Ofensiva atual'],[dias(p.best||0),'Maior ofensiva'],[dias(p.days||0),'Dias de leitura'],[p.chapters||0,'Capítulos lidos']])}
+    <section style="display:flex;flex-direction:column;gap:12px"><h2>Conquistas</h2>${achievementsGrid(achievements({best:p.best,friends:p.friends,groups:p.groups}))}</section>
+    <button class="btn ghost" data-a="removeFriend" data-v="${esc(id)}" style="align-self:stretch;justify-content:center;height:48px;color:var(--danger)">Remover amigo</button>
+  </div></div>`;
+}
 function friendRow(f,right){
+  const open=f.clickable?`data-a="openFriend" data-v="${esc(f.uid)}" aria-label="Ver perfil de ${esc(f.name)}"`:'';
   return `<div class="row" style="gap:12px;padding:12px 0;border-bottom:1px solid var(--line)">
+    <${f.clickable?'button':'span'} ${open} class="row" style="flex:1;min-width:0;gap:12px;border:0;background:transparent;padding:0;text-align:left;color:inherit">
     <span class="avatar" style="width:44px;height:44px;background:${avatarVar(f.uid)};font-size:15px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px ${f.readToday?'var(--accent)':'transparent'}">${esc(initialsOf(f.name))}</span>
     <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
       <span style="font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</span>
       <span class="muted" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${f.handle?'@'+esc(f.handle):''}${f.sub?` · ${f.sub}`:''}</span>
-    </span>${right||''}</div>`;
+    </span></${f.clickable?'button':'span'}>${right||''}</div>`;
 }
 function vComunidade(){
   const head=`<div class="between" style="align-items:flex-end"><div><h1>Comunidade</h1><p class="sub">Caminhando junto</p></div>
@@ -445,9 +490,9 @@ function vComunidade(){
   </section>`:''}
   <section style="display:flex;flex-direction:column">
     <h2 style="margin-bottom:4px">Amigos${fs.length?` <span class="muted" style="font-weight:500">· ${fs.length}</span>`:''}</h2>
-    ${fs.length?fs.map(f=>friendRow({...f,sub:f.readToday?'<span style="color:var(--accent-ink);font-weight:500">leu hoje</span>':'ainda não leu hoje'},
+    ${fs.length?fs.map(f=>friendRow({...f,clickable:true,sub:f.readToday?'<span style="color:var(--accent-ink);font-weight:500">leu hoje</span>':'ainda não leu hoje'},
       `<span class="row" style="gap:3px;font-size:14px;font-weight:600;flex-shrink:0"><span style="color:var(--flame);display:flex">${ic('flame',15,{fill:'currentColor'})}</span>${f.streak}</span>
-       <button class="icon-btn" style="width:36px;height:36px" data-a="removeFriend" data-v="${esc(f.uid)}" aria-label="Remover ${esc(f.name)} dos amigos">${ic('x',15,{sw:1.8})}</button>`)).join('')
+       <span class="muted" style="display:flex">${ic('right',16,{sw:1.8})}</span>`)).join('')
     :`<div style="margin-top:8px">${emptyCard('invite','Você ainda não tem amigos aqui','Toque em Adicionar e procure pelo @ de quem você quer acompanhar, ou mande seu link de convite.','Convidar amigos','invite')}</div>`}
   </section>
   ${pout.length?`<section style="display:flex;flex-direction:column">
@@ -561,7 +606,7 @@ function homeFriends(){
     <div class="between"><h2>Amigos hoje</h2><button class="link" data-a="go" data-v="comunidade">Ver todos</button></div>
     <button class="card press" data-a="go" data-v="comunidade" style="text-align:left;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:12px">
       <span style="font-size:15px;font-weight:600">${done===fs.length?'Todos os seus amigos já leram hoje':`${done} de ${fs.length} ${fs.length===1?'amigo já leu':'amigos já leram'} hoje`}</span>
-      <span class="row" style="gap:10px;flex-wrap:wrap">${fs.slice(0,6).map(f=>`<span style="display:flex;flex-direction:column;align-items:center;gap:4px;width:48px">
+      <span class="row" style="gap:10px;flex-wrap:wrap">${fs.slice(0,6).map(f=>`<span data-a="openFriend" data-v="${esc(f.uid)}" style="display:flex;flex-direction:column;align-items:center;gap:4px;width:48px">
         <span class="avatar" style="width:40px;height:40px;background:${avatarVar(f.uid)};font-size:14px;box-shadow:0 0 0 2px var(--surface),0 0 0 4px ${f.readToday?'var(--accent)':'var(--line)'}">${esc(initialsOf(f.name))}</span>
         <span class="muted" style="font-size:11px;max-width:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(String(f.name).split(' ')[0])}</span></span>`).join('')}</span>
     </button></section>`;
@@ -656,7 +701,7 @@ function credit(){
 function vBiblia(){
   const seg=(k,l)=>`<button data-a="testament" data-v="${k}" style="height:40px;border:0;border-radius:9px;background:${U.testament===k?'var(--surface)':'transparent'};color:${U.testament===k?'var(--text)':'var(--muted)'};font-size:14px;font-weight:500;transition:background .2s">${l}</button>`;
   return `<div class="pad fade" style="gap:18px">
-  <div><h1>Bíblia</h1><p class="sub"><button data-a="goTrans" style="border:0;background:transparent;padding:6px 0;font-size:14px;color:var(--accent-ink);font-weight:500;display:inline-flex;align-items:center;gap:2px">${esc(curTrans().name)} ${ic('right',14,{sw:2})}</button></p></div>
+  <div class="between" style="align-items:flex-start"><h1>Bíblia</h1><button class="btn ghost" style="height:38px;padding:0 14px 0 10px" data-a="goMarks">${ic('hl',17)}Marcações</button></div><div style="margin-top:-14px"><p class="sub"><button data-a="goTrans" style="border:0;background:transparent;padding:6px 0;font-size:14px;color:var(--accent-ink);font-weight:500;display:inline-flex;align-items:center;gap:2px">${esc(curTrans().name)} ${ic('right',14,{sw:2})}</button></p></div>
   <label class="row" style="gap:10px;height:48px;padding:0 14px;border-radius:14px;background:var(--surface2);color:var(--muted)">
     ${ic('search',18,{sw:1.8})}
     <input id="q" value="${esc(U.query)}" placeholder="Livro, palavra ou versículo (ex.: João 3:16)" aria-label="Buscar na Bíblia" class="field" style="font-size:15px;color:var(--text)" autocomplete="off">
@@ -735,10 +780,47 @@ function vLeitor(){
   <div style="padding:0 22px 20px">${credit()}</div>
 </div>`;
 }
+function notesTabs(){
+  const t=U.notesTab==='marcas'?'marcas':'diario', n=markItems().length;
+  const b=(k,l)=>`<button data-a="notesTab" data-v="${k}" aria-pressed="${t===k}" style="height:40px;border:0;border-radius:11px;background:${t===k?'var(--surface)':'transparent'};color:${t===k?'var(--text)':'var(--muted)'};font-size:14px;font-weight:${t===k?700:500};box-shadow:${t===k?'0 1px 2px rgba(0,0,0,.15)':'none'}">${l}</button>`;
+  return `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--surface2)">${b('diario','Diário')}${b('marcas',`Marcações${n?` · ${n}`:''}`)}</div>`;
+}
+function markItems(){
+  const refs=new Set([...Object.keys(S.hl),...Object.keys(S.fav).filter(k=>S.fav[k])]);
+  return [...refs].map(ref=>{
+    const m=/^(.+) (\d+):(\d+)$/.exec(ref);if(!m)return null;
+    const bi=ALL.findIndex(b=>b[0]===m[1]);if(bi<0)return null;
+    return {ref,book:m[1],ch:+m[2],v:+m[3],bi,color:S.hl[ref]||null,fav:!!S.fav[ref]};
+  }).filter(Boolean).sort((a,b)=>a.bi-b.bi||a.ch-b.ch||a.v-b.v);
+}
+function vMarcas(){
+  const all=markItems(), f=U.markFilter||'todas';
+  const count=k=>k==='todas'?all.length:k==='fav'?all.filter(x=>x.fav).length:all.filter(x=>x.color===k).length;
+  const chips=[['todas','Todas',''],['fav','Favoritos',`<span class="pstar" style="display:flex">${ic('star',14,{fill:'currentColor',stroke:'currentColor'})}</span>`],
+    ...Object.keys(HLN).map(k=>[k,HLN[k],`<span style="width:12px;height:12px;border-radius:50%;background:var(--hl-${k});box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)"></span>`])];
+  const list=all.filter(x=>f==='todas'||(f==='fav'?x.fav:x.color===f));
+  const need=[...new Set(list.filter(x=>!verseText(x.ref)).map(x=>x.book))];
+  if(need.length&&!U.marksLoading){U.marksLoading=true;Promise.allSettled(need.map(b=>loadBook(b))).then(()=>{U.marksLoading=false;if(U.view==='notas'&&U.notesTab==='marcas')render(true)})}
+  const items=list.map(x=>{
+    const t=verseText(x.ref);
+    return `<button class="card press" data-a="openRef" data-book="${esc(x.book)}" data-ch="${x.ch}" data-verse="${x.v}" style="text-align:left;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:8px">
+      <span class="between" style="width:100%"><span style="font-size:13px;font-weight:700;color:var(--accent-ink)">${esc(x.ref)}</span>
+        <span class="row" style="gap:6px">${x.color?`<span title="${HLN[x.color]}" style="width:12px;height:12px;border-radius:50%;background:var(--hl-${x.color});box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)"></span>`:''}${x.fav?`<span style="color:var(--accent);display:flex" title="Favorito">${ic('star',15,{fill:'currentColor',stroke:'currentColor'})}</span>`:''}</span></span>
+      <span class="serif" style="font-size:16px;line-height:1.6">${t?`<span style="${x.color?`background:var(--hl-${x.color});box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 3px;border-radius:4px`:''}">${esc(t)}</span>`:'<span class="muted">Carregando…</span>'}</span>
+    </button>`}).join('');
+  const label=f==='todas'?'':f==='fav'?' favoritado':' marcado de '+HLN[f].toLowerCase();
+  return `<div class="pad fade" style="gap:18px;padding-bottom:40px">
+  <div><h1>Anotações</h1><p class="sub">Seus versículos marcados e favoritos</p></div>
+  ${notesTabs()}
+  <div class="hscroll" style="gap:8px">${chips.map(([k,l,dot])=>`<button class="pill${f===k?' on':''}" data-a="markFilter" data-v="${k}" style="display:inline-flex;align-items:center;gap:6px">${dot}${l}<span style="opacity:.7;font-weight:500">${count(k)}</span></button>`).join('')}</div>
+  <div style="display:flex;flex-direction:column;gap:10px">${items||`<div style="padding:30px 12px;text-align:center"><p style="margin:0;font-size:16px;font-weight:600">Nada${label} ainda</p><p style="margin:6px 0 0;font-size:14px;line-height:1.5" class="muted">Na leitura, toque num versículo e use Destacar ou Favoritar. Ele aparece aqui.</p></div>`}</div>
+</div>`;
+}
 function vNotas(){
-  const cats=['Todas',...CATS,'Versículos favoritos'];
+  if(U.notesTab==='marcas')return vMarcas();
+  const cats=['Todas',...CATS];
   let body='';
-  if(U.cat==='Versículos favoritos'){
+  if(false){
     const favs=Object.keys(S.fav).filter(k=>S.fav[k]);
     body=favs.length?favs.map(ref=>{const t=verseText(ref);const m=/^(.+) (\d+):(\d+)$/.exec(ref);
       return `<button class="card press" data-a="openRef" data-book="${m[1]}" data-ch="${m[2]}" data-verse="${m[3]}" style="text-align:left;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:6px">
@@ -762,6 +844,7 @@ function vNotas(){
   return `<div class="pad fade" style="gap:18px;padding-bottom:40px">
   <div class="between" style="align-items:flex-end"><div><h1>Anotações</h1><p class="sub">Seu diário com Deus</p></div>
     <button class="btn" style="padding-left:10px" data-a="newNote">${ic('plus',18,{sw:2})}Nova</button></div>
+  ${notesTabs()}
   <div class="hscroll" style="gap:8px">${cats.map(c=>`<button class="pill${U.cat===c?' on':''}" data-a="cat" data-v="${c}">${c}</button>`).join('')}</div>
   <div style="display:flex;flex-direction:column;gap:10px">${body}</div>
 </div>`;
@@ -790,8 +873,8 @@ function vEditor(){
 }
 function vPerfil(){
   const st=streak();
-  const stats=[[st+(st===1?' dia':' dias'),'Ofensiva atual'],[S.best+(S.best===1?' dia':' dias'),'Maior ofensiva'],[S.chaptersRead,'Capítulos lidos'],[S.notes.length,'Anotações']];
-  const badges=[['1','Primeira leitura',S.chaptersRead>=1],['7','Primeira semana',S.best>=7],['30','30 dias',S.best>=30],['66','Bíblia inteira',false]];
+  const stats=[[dias(st),'Ofensiva atual'],[dias(S.best),'Maior ofensiva'],[dias(S.readDays.length),'Dias de leitura'],[S.chaptersRead,'Capítulos lidos']];
+  const badges=achievements({best:S.best,friends:socOK()?friendIds().length:0,groups:0});
   const since=new Date(USER.created||Date.now()).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
   return `<div class="pad fade" style="padding-top:32px;gap:24px">
   <div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
@@ -799,11 +882,8 @@ function vPerfil(){
     <h1 style="margin-top:6px;font-size:22px">${esc(USER.name)}</h1>
     ${myHandle()?`<p style="margin:0;font-size:15px;font-weight:500;color:var(--accent-ink)">@${esc(myHandle())}</p>`:(socOK()&&SOC.loaded?`<button class="link" style="padding:4px 0" data-a="goHandle">Criar meu @</button>`:'')}
     <p class="muted" style="margin:0;font-size:14px">${esc(USER.email)} · desde ${since}</p></div>
-  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${stats.map(([v,l])=>`<div class="card" style="border-radius:16px;padding:16px"><div style="font-size:24px;font-weight:700;letter-spacing:-.01em">${v}</div><div style="font-size:13px;margin-top:2px" class="muted">${l}</div></div>`).join('')}</div>
-  <section style="display:flex;flex-direction:column;gap:12px"><h2>Conquistas</h2>
-    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${badges.map(([m,l,on])=>`<div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;opacity:${on?1:.45}">
-      <span style="width:52px;height:52px;border-radius:16px;background:${on?'var(--accent-soft)':'var(--surface2)'};color:${on?'var(--accent-ink)':'var(--muted)'};font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center">${m}</span>
-      <span style="font-size:11px;line-height:1.3" class="muted">${l}</span></div>`).join('')}</div></section>
+  ${statsGrid(stats)}
+  <section style="display:flex;flex-direction:column;gap:12px"><h2>Conquistas</h2>${achievementsGrid(badges)}</section>
   <div class="card" style="border-radius:16px;overflow:hidden">
     <button class="setting" data-a="dark" role="switch" aria-checked="${S.dark}">${ic('moon')}<span style="flex:1">Modo escuro</span><span class="switch${S.dark?' on':''}"></span></button>
     <div class="setting" style="padding-right:8px">${ic('type')}<span style="flex:1">Tamanho do texto</span>
@@ -899,8 +979,8 @@ function renderSheet(){
 }
 
 /* ---------- Render ---------- */
-const VIEWS={addFriend:vAddFriend,handle:vHandle,inicio:vInicio,biblia:vBiblia,capitulos:vCapitulos,traducoes:vTraducoes,leitor:vLeitor,notas:vNotas,editor:vEditor,comunidade:vComunidade,perfil:vPerfil};
-const TAB={addFriend:'comunidade',handle:'perfil',inicio:'inicio',biblia:'biblia',capitulos:'biblia',traducoes:'biblia',leitor:'biblia',notas:'notas',editor:'notas',comunidade:'comunidade',perfil:'perfil'};
+const VIEWS={amigo:vAmigo,addFriend:vAddFriend,handle:vHandle,inicio:vInicio,biblia:vBiblia,capitulos:vCapitulos,traducoes:vTraducoes,leitor:vLeitor,notas:vNotas,editor:vEditor,comunidade:vComunidade,perfil:vPerfil};
+const TAB={amigo:'comunidade',addFriend:'comunidade',handle:'perfil',inicio:'inicio',biblia:'biblia',capitulos:'biblia',traducoes:'biblia',leitor:'biblia',notas:'notas',editor:'notas',comunidade:'comunidade',perfil:'perfil'};
 function render(keepScroll){
   const dark=S?S.dark:true;
   document.documentElement.dataset.theme=dark?'dark':'light';
@@ -950,6 +1030,9 @@ const A={
   font:v=>{S.font=Math.min(26,Math.max(15,S.font+ +v));persist();render(true)},
   ch:v=>{const max=(ALL.find(b=>b[0]===U.book)||['',1])[1];U.chapter=Math.min(max,Math.max(1,U.chapter+ +v));U.sel=null;S.last={book:U.book,chapter:U.chapter,verse:1};persist();render()},
   cat:v=>{U.cat=v;render(true)},
+  notesTab:v=>{U.notesTab=v;render(true)},
+  markFilter:v=>{U.markFilter=v;render(true)},
+  goMarks:()=>{U.notesTab='marcas';U.markFilter='todas';A.go('notas')},
   newNote:()=>{U.draft={id:null,title:'',body:'',verse:'',cat:'Reflexões',tags:''};U.view='editor';render()},
   editNote:id=>{const n=S.notes.find(x=>x.id==id);if(!n)return;U.draft={...n,tags:n.tags.join(', ')};U.view='editor';render()},
   favNote:id=>{const n=S.notes.find(x=>x.id==id);n.fav=!n.fav;persist();render(true)},
@@ -968,6 +1051,8 @@ const A={
   dark:()=>{S.dark=!S.dark;persist();render(true)},
   invite:()=>{if(socOK()&&!myHandle()){A.goHandle();return}
     shareText(myHandle()?`Me adiciona no lâmpada.! Meu @ é @${myHandle()} ${inviteLink()}`:'Vem ler a Bíblia comigo no lâmpada.! '+inviteLink())},
+  openFriend:id=>{U.prevView=U.view==='amigo'?U.prevView:U.view;U.friendUid=id;U.view='amigo';render()},
+  goComunidade:()=>A.go('comunidade'),
   goAdd:()=>{U.prevView=U.view;U.find={q:''};U.view='addFriend';render();setTimeout(()=>{const i=document.getElementById('fq');if(i)i.focus()},50)},
   goHandle:()=>{if(U.view!=='handle')U.prevView=U.view;U.handleDraft=null;U.handleErr='';U.view='handle';render()},
   findFriend:async()=>{
@@ -1003,7 +1088,7 @@ const A={
   removeFriend:async uid=>{
     const f=friends().find(x=>x.uid===uid);if(!confirm(`Remover ${f?f.name:'esta pessoa'} dos seus amigos?`))return;
     const ids=[...SOC.reqIn,...SOC.reqOut].filter(r=>(r.from===uid||r.to===uid)).map(r=>r.id);
-    try{await Promise.all(ids.map(id=>F().deleteDoc(F().doc(fb.db,'friendRequests',id))));toast('Amigo removido')}catch(e){socErr(e)}
+    try{await Promise.all(ids.map(id=>F().deleteDoc(F().doc(fb.db,'friendRequests',id))));toast('Amigo removido');if(U.view==='amigo')A.go('comunidade')}catch(e){socErr(e)}
   },
   soon:()=>toast('Em breve'),
   logout:()=>{if(confirm('Sair da sua conta neste aparelho?'))auth.signOut()},
