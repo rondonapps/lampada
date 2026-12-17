@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E0E10">
+<title>lâmpada.</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231C1D19'/%3E%3Crect x='20' y='12' width='9.5' height='39' rx='2.5' fill='%23fff'/%3E%3Ccircle cx='39.5' cy='46.5' r='5.2' fill='%23F2A93B'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="lâmpada">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Estilo Noite · versão clara */
+  --bg:#FAF8F4;--surface:#FFFFFF;--surface2:#F1EEE8;--text:#111111;--muted:#6B6760;--line:#E9E5DE;
+  --accent:#F07F1E;--accent2:#FF6A3D;--accent-text:#111111;--accent-soft:#FDEBD9;--accent-ink:#B4560B;--on-accent:rgba(0,0,0,.08);
+  --flame:#F07F1E;--flame-soft:#FDEBD9;--danger:#C2412F;--scrim:rgba(17,17,17,.35);--toast-bg:#111111;--toast-fg:#FAF8F4;
+  --glow:rgba(240,127,30,.14);
+  --hl-amarelo:#FBE7A8;--hl-verde:#D7EDCF;--hl-azul:#D3E4F5;--hl-rosa:#F7D6D8;--track:#D6D1C8;
+  --a0:#DCE6EA;--a1:#F6E2CC;--a2:#E7DDEE;--a3:#DCE8D6;--a4:#F1DCD8;
+  --serif:Literata,Georgia,serif;--sans:Inter,system-ui,-apple-system,sans-serif;--display:Montserrat,Inter,system-ui,sans-serif;
+}
+[data-theme="dark"]{
+  /* Estilo Noite · padrão */
+  --bg:#0E0E10;--surface:#18181B;--surface2:#222226;--text:#F5F3EF;--muted:#928E87;--line:#27272B;
+  --accent:#FF9A3C;--accent2:#FF6A3D;--accent-text:#111111;--accent-soft:#2A1E13;--accent-ink:#FFB066;--on-accent:rgba(0,0,0,.12);
+  --flame:#FF9A3C;--flame-soft:#2A1E13;--danger:#FF8A7A;--scrim:rgba(0,0,0,.6);--toast-bg:#F5F3EF;--toast-fg:#0E0E10;
+  --glow:rgba(255,154,60,.20);
+  --hl-amarelo:#4A3B14;--hl-verde:#213620;--hl-azul:#1B2D44;--hl-rosa:#45212A;--track:#2E2E33;
+  --a0:#24343C;--a1:#3D2E1E;--a2:#33283F;--a3:#223626;--a4:#3D2629;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#app{position:relative;max-width:480px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);isolation:isolate}
+#app::before{content:"";position:absolute;left:-90px;top:-140px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 65%);pointer-events:none;z-index:-1}
+@media(min-width:520px){#app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+#view{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pad{padding:28px 22px 36px;display:flex;flex-direction:column;gap:22px}
+h1{margin:0;font-family:var(--display);font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+h2{margin:0;font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:-.01em}
+.muted{color:var(--muted)}
+.sub{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px}
+.eyebrow{margin:0;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);flex-shrink:0}
+.row{display:flex;align-items:center}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.link{border:0;background:transparent;padding:10px 0 10px 10px;font-size:14px;font-weight:600;color:var(--accent-ink)}
+.icon-btn{width:44px;height:44px;border:0;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;border-radius:12px;flex-shrink:0}
+.btn{height:42px;padding:0 18px;border:0;border-radius:21px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-text);font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:6px;transition:transform .12s,filter .15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--surface);color:var(--text);border:1px solid var(--line);font-weight:600}
+.btn.soft{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.hscroll{display:flex;gap:12px;overflow-x:auto;margin:0 -22px;padding:0 22px 4px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.pill{flex-shrink:0;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:500;white-space:nowrap;transition:background .2s,color .2s}
+.pill.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-weight:700}
+.pill.sm{height:32px;padding:0 12px;font-size:13px}
+.serif{font-family:var(--serif)}
+.press{transition:transform .12s}
+.press:active{transform:scale(.98)}
+.bar{height:6px;border-radius:3px;background:var(--surface2);overflow:hidden}
+.bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px}
+.avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;flex-shrink:0}
+.list-btn{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 2px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left}
+.verse{display:block;width:100%;text-align:left;border:0;border-radius:8px;padding:6px 8px;background:transparent;font-family:var(--serif);line-height:1.7;transition:background .25s,box-shadow .2s}
+.verse sup{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--accent-ink);margin-right:6px;vertical-align:.5em}
+.verse.sel{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.fade{animation:fade .28s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+nav{flex-shrink:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:500}
+nav button[aria-current="page"]{color:var(--accent);font-weight:700}
+nav button[aria-current="page"] svg{filter:drop-shadow(0 0 8px var(--glow))}
+#sheetWrap{position:absolute;inset:0;z-index:5;display:none}
+#sheetWrap.open{display:block}
+.scrim{position:absolute;inset:0;border:0;background:var(--scrim);cursor:default;animation:fadeIn .2s both}
+.sheet{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-radius:24px;padding:10px 18px 18px;box-shadow:0 12px 40px rgba(0,0,0,.16);display:flex;flex-direction:column;gap:14px;animation:up .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+@keyframes fadeIn{from{opacity:0}}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line);align-self:center}
+.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.actions button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0 10px;border:0;border-radius:14px;background:var(--surface2);font-size:12px;font-weight:500}
+.actions button.on{background:var(--accent-soft)}
+.swatch{width:34px;height:34px;border-radius:50%;border:0;box-shadow:inset 0 0 0 1px rgba(127,127,127,.15);transition:box-shadow .15s}
+.swatch.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+#toast{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:8;max-width:320px;width:max-content;padding:11px 16px;border-radius:14px;background:var(--toast-bg);color:var(--toast-fg);font-size:14px;font-weight:500;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:translate(-50%,6px)}
+.switch{width:44px;height:26px;border-radius:13px;background:var(--track);position:relative;transition:background .2s;flex-shrink:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch.on{background:var(--accent)}
+.switch.on::after{transform:translateX(18px)}
+.setting{width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border:0;border-bottom:1px solid var(--line);background:transparent;font-size:15px;text-align:left}
+.field{border:0;outline:0;background:transparent;padding:0;width:100%}
+.field:focus-visible{outline:none}
+label:has(#q):focus-within{box-shadow:0 0 0 2px var(--accent)}
+.wordmark{font-family:Montserrat,var(--sans);font-weight:700;letter-spacing:-.04em;color:var(--text);display:inline-flex;align-items:baseline;line-height:1;margin:0}
+.wordmark i{display:inline-block;width:.2em;height:.2em;border-radius:50%;background:#F2A93B;margin-left:.06em;box-shadow:0 0 .28em .06em rgba(242,169,59,.55)}
+.auth{min-height:100%;padding:44px 24px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:28px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label{font-size:13px;font-weight:500;color:var(--muted)}
+.input{width:100%;height:50px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-size:16px;outline:0;transition:border-color .15s,box-shadow .15s}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.input::placeholder{color:var(--muted);opacity:.8}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <main id="view" aria-live="polite"></main>
+  <div id="sheetWrap"></div>
+  <div id="toast" role="status"></div>
+  <nav aria-label="Navegação principal" id="nav"></nav>
+</div>
+
+<script>
+/* =========================================================
+   Lâmpada — protótipo em HTML único
+   Dados salvos no navegador (localStorage).
+   Para usar Firebase depois, troque as funções de "store".
+   ========================================================= */
+
+const AT=[['Gênesis',50],['Êxodo',40],['Levítico',27],['Números',36],['Deuteronômio',34],['Josué',24],['Juízes',21],['Rute',4],['1 Samuel',31],['2 Samuel',24],['1 Reis',22],['2 Reis',25],['1 Crônicas',29],['2 Crônicas',36],['Esdras',10],['Neemias',13],['Ester',10],['Jó',42],['Salmos',150],['Provérbios',31],['Eclesiastes',12],['Cantares',8],['Isaías',66],['Jeremias',52],['Lamentações',5],['Ezequiel',48],['Daniel',12],['Oseias',14],['Joel',3],['Amós',9],['Obadias',1],['Jonas',4],['Miqueias',7],['Naum',3],['Habacuque',3],['Sofonias',3],['Ageu',2],['Zacarias',14],['Malaquias',4]];
+const NT=[['Mateus',28],['Marcos',16],['Lucas',24],['João',21],['Atos',28],['Romanos',16],['1 Coríntios',16],['2 Coríntios',13],['Gálatas',6],['Efésios',6],['Filipenses',4],['Colossenses',4],['1 Tessalonicenses',5],['2 Tessalonicenses',3],['1 Timóteo',6],['2 Timóteo',4],['Tito',3],['Filemom',1],['Hebreus',13],['Tiago',5],['1 Pedro',5],['2 Pedro',3],['1 João',5],['2 João',1],['3 João',1],['Judas',1],['Apocalipse',22]];
+const ALL=[...AT,...NT];
+
+/* Traduções: um arquivo por livro em biblia/<tradução>/. A principal é a Bíblia Livre. */
+const TRANS=[
+  {id:'blivre',name:'Bíblia Livre',short:'BLIVRE',desc:'Atualização da Almeida, com tom clássico.',credit:'Bíblia Livre (BLIVRE), © 2018 Diego Santos, Mario Sérgio e Marco Teles. Licença Creative Commons Atribuição 3.0 Brasil.'},
+  {id:'onbv',name:'Nova Bíblia Viva',short:'NBV',desc:'Linguagem moderna e fácil, da editora Biblica.',credit:'Biblica® Open Nova Bíblia Viva™, © 2007, 2010 Biblica, Inc. Licença Creative Commons Atribuição-CompartilhaIgual 4.0. “Biblica” é uma marca registrada de Biblica, Inc. Usado com permissão.'},
+  {id:'bpm',name:'Bíblia Portuguesa Mundial',short:'BPM',desc:'Português atual, um pouco mais formal.',credit:'Bíblia Portuguesa Mundial (BPM). Domínio público.'},
+  {id:'bdl',name:'Bíblia Desbloqueada Literal',short:'BDL',desc:'Tradução literal, boa para estudo.',credit:'Bíblia Desbloqueada Literal, Wycliffe Associates (Door43). Licença Creative Commons Atribuição-CompartilhaIgual 4.0.'},
+  {id:'arc1911',name:'Almeida Revista e Corrigida 1911',short:'ARC 1911',desc:'Edição de 1911, com a ortografia da época.',credit:'Almeida Revista e Corrigida, Lisboa, 1911. Domínio público.'}
+];
+const curTrans=()=>TRANS.find(t=>t.id===(S&&S.trans))||TRANS[0];
+const IDS="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(' ');
+const BOOK_ID=Object.fromEntries(ALL.map((b,i)=>[b[0],IDS[i]]));
+const bookChapters=name=>(ALL.find(b=>b[0]===name)||['',1])[1];
+const CACHE={}, LOADING={};
+function loadBook(name,trans){
+  const id=BOOK_ID[name], k=`${trans||curTrans().id}/${id}`;
+  if(!id)return Promise.reject(new Error('livro'));
+  if(CACHE[k])return Promise.resolve(CACHE[k]);
+  if(!LOADING[k])LOADING[k]=fetch(`biblia/${k}.json`).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()})
+    .then(d=>{CACHE[k]=d;delete LOADING[k];return d}).catch(e=>{delete LOADING[k];throw e});
+  return LOADING[k];
+}
+const bookData=(id,trans)=>CACHE[`${trans||curTrans().id}/${id}`];
+const loadedCount=()=>IDS.filter(id=>bookData(id)).length;
+const chapterText=(book,ch)=>{const d=bookData(BOOK_ID[book]);return d?(d[ch-1]||null):undefined};
+const MAXHITS=60;
+function wordHits(q){
+  const hits=[];
+  for(let i=0;i<IDS.length&&hits.length<MAXHITS;i++){
+    const d=bookData(IDS[i]);if(!d)continue;
+    for(let c=0;c<d.length&&hits.length<MAXHITS;c++)
+      for(let v=0;v<d[c].length&&hits.length<MAXHITS;v++)
+        if(norm(d[c][v]).includes(q))hits.push({book:ALL[i][0],ch:c+1,v:v+1,text:d[c][v]});
+  }
+  return hits;
+}
+const VODS=[{"ref":"Salmos 119:105","text":"Tua palavra é lâmpada para meus pés e luz para meu caminho."},{"ref":"Neemias 8:10","text":"E disse-lhes mais: Ide, comei gorduras, e bebei doçuras, e enviai porções aos que não têm preparado; porque este é um dia consagrado ao nosso Senhor; portanto não vos entristeçais, porque a alegria do SENHOR é vossa força."},{"ref":"Jó 42:2","text":"Eu sei que tudo podes, e nenhum de teus pensamentos pode ser impedido."},{"ref":"Salmos 42:11","text":"Por que estás abatida, minha alma? E por que te inquietas em mim? Espera em Deus; porque eu ainda o louvarei; ele é a minha salvação e o meu Deus."},{"ref":"Hebreus 13:5","text":"A vossa maneira de viver seja sem ganância, contentando-vos com as coisas que tendes. Pois ele disse: Não te deixarei, nem te desampararei. Deuteronômio 31:6"},{"ref":"João 1:5","text":"E a luz brilha nas trevas; e as trevas não a compreenderam."},{"ref":"Lucas 11:9","text":"E eu vos digo: pedi, e será vos dado; buscai, e achareis; batei, e vos será aberto."},{"ref":"Filipenses 4:6","text":"Não estejais ansiosos por coisa alguma; mas em tudo, por meio de orações e súplicas com ações de gratidão, sejam os vossos pedidos conhecidos por Deus;"},{"ref":"João 15:13","text":"Ninguém tem maior amor que este: que alguém ponha sua vida por seus amigos."},{"ref":"Isaías 49:16","text":"Eis que eu te tenho escrito nas minhas palmas de ambas as mãos; teus muros estão continuamente perante mim."},{"ref":"Salmos 46:10","text":"Ficai quietos, e sabei que eu sou Deus; eu serei exaltado entre as nações; serei exaltado sobre a terra."},{"ref":"1 João 4:16","text":"E nós conhecemos e cremos no amor que Deus tem por nós. Deus é amor, e quem está no amor está em Deus, e Deus nele."},{"ref":"Mateus 28:20","text":"ensinando-lhes a guardar todas as coisas que eu vos tenho mandado. E eis que eu estou convosco todos os dias, até o fim dos tempos. Amém."},{"ref":"Salmos 100:5","text":"Porque o SENHOR é bom, sua bondade dura para sempre; e a fidelidade dele continua de geração após geração."},{"ref":"Provérbios 3:6","text":"Dá reconhecimento a ele em todas os teus caminhos; e ele endireitará tuas veredas."},{"ref":"Salmos 16:11","text":"Tu me farás conhecer o caminho da vida; fartura de alegrias há em tua presença; agrados estão em tua mão direita para sempre."},{"ref":"Ester 4:14","text":"Porque se te calares agora, haverá alívio e libertação para os judeus de outra parte; porém tu e a casa de teu pai perecereis. E quem sabe se foi para tempo como este que chegaste a ser rainha?"},{"ref":"Provérbios 18:24","text":"O homem que tem amigos pode ser prejudicado por eles; porém há um amigo mais chegado que um irmão."},{"ref":"Provérbios 9:10","text":"O temor ao SENHOR é o princípio da sabedoria; e o conhecimento dos santos é a prudência."},{"ref":"Provérbios 8:17","text":"Eu amo os que me amam; e os que me buscam intensamente me acharão."},{"ref":"Malaquias 3:6","text":"Porque eu o SENHOR, não me mudo; por isso que vós, filhos de Jacó, não sois consumidos."},{"ref":"Salmos 138:8","text":"O SENHOR fará por completo o que ele tem para mim; ó SENHOR, tua bondade dura para sempre; não abandones as obras de tuas mãos."},{"ref":"2 Tessalonicenses 3:3","text":"Mas fiel é o Senhor, que vos fortalecerá e vos guardará do maligno."},{"ref":"1 Crônicas 16:11","text":"Procurai ao SENHOR e à sua força; buscai a sua face continuamente."},{"ref":"Gálatas 5:22","text":"Mas o fruto do Espírito é: amor, alegria, paz, paciência, benignidade, bondade, fidelidade,"},{"ref":"Efésios 3:20","text":"E quanto àquele que é poderoso para fazer tudo muito mais abundantemente do que pedimos ou pensamos, segundo o poder que opera em nós,"},{"ref":"Tiago 4:8","text":"Aproximai-vos de Deus, e ele se aproximará de vós. Limpai as vossas mãos, pecadores, e vós de dupla mentalidade, purificai os vossos corações."},{"ref":"João 16:33","text":"Estas coisas tenho vos dito para que tenhais paz em mim; no mundo tereis aflição; mas tende bom ânimo; eu venci o mundo."},{"ref":"Isaías 26:4","text":"Confiai no SENHOR para sempre, pois no SENHOR DEUS está a rocha eterna."},{"ref":"Salmos 31:24","text":"Sede fortes, e ele fortalecerá vosso coração, todos vós que esperais no SENHOR."},{"ref":"Provérbios 12:25","text":"A ansiedade no coração do homem o abate; mas uma boa palavra o alegra."},{"ref":"Salmos 91:2","text":"Direi ao SENHOR: Tu és meu refúgio e minha fortaleza; Deus meu, em quem confio."},{"ref":"Provérbios 22:6","text":"Instrui ao menino em seu caminho, e até quando envelhecer, não se desviará dele."},{"ref":"Colossenses 3:13","text":"Suportai-vos uns aos outros, e perdoai-vos uns aos outros, se alguém tiver queixa contra outro. Como Cristo vos perdoou, assim também fazei."},{"ref":"Salmos 63:3","text":"Porque tua bondade é melhor que a vida; meus lábios te louvarão."},{"ref":"1 Pedro 5:10","text":"E o Deus de toda graça, que nos chamou para a sua eterna glória em Cristo Jesus, depois de sofrerdes um pouco, ele vos aperfeiçoe, confirme, fortifique, e estabeleça fundamento."},{"ref":"1 Tessalonicenses 5:16","text":"Alegrai-vos sempre."},{"ref":"Tiago 4:10","text":"Humilhai-vos diante do Senhor, e ele vos exaltará."},{"ref":"Hebreus 10:23","text":"mantenhamos firme a esperança que declararmos ter, sem abalo algum, pois aquele que prometeu é fiel;"},{"ref":"2 Coríntios 4:16","text":"Por isso não desfalecemos; mas ainda que nosso ser exterior se destrua, todavia o interior se renova a cada dia."},{"ref":"Salmos 56:3","text":"No dia em que eu tiver medo, eu confiarei em ti."},{"ref":"Gálatas 6:9","text":"Porém não cansemos de fazer o bem, pois no tempo devido colheremos, se não desistirmos."},{"ref":"Romanos 6:23","text":"porque o salário do pecado é a morte, mas o dom gratuito de Deus é a vida eterna em Cristo Jesus nosso Senhor."},{"ref":"Joel 2:13","text":"Rasgai vosso coração, e não vossas vestes.Convertei-vos ao SENHOR vosso Deus, porque ele é piedoso e misericordioso, que demora para se irar, e é grande em bondade, e que se arrepende de castigar."},{"ref":"2 Coríntios 1:4","text":"Que nos consola em toda aflição nossa, para que também possamos consolar aos que estiverem em alguma aflição, com a consolação com que nós mesmos por Deus somos consolados."},{"ref":"Gálatas 6:2","text":"Levai as cargas uns dos outros, e assim cumprireis a lei de Cristo."},{"ref":"Isaías 30:15","text":"Pois assim diz o Senhor DEUS, o Santo de Israel: Com arrependimento e descanso, ficaríeis livres; com calma e confiança teríeis força; mas vós não quisestes."},{"ref":"Lucas 9:23","text":"E dizia a todos: “Se alguém quer vir após mim, negue-se a si mesmo, tome cada dia sua cruz, e siga- me."},{"ref":"Provérbios 16:3","text":"Confia tuas obras ao SENHOR, e teus pensamentos serão firmados."},{"ref":"Mateus 22:37","text":"E Jesus lhe respondeu: Amarás ao Senhor teu Deus com todo o teu coração, com toda a tua alma, e com todo o teu entendimento: Deuteronômio 6:5"},{"ref":"Salmos 103:2","text":"Louva ao SENHOR, ó minha alma; e não te esqueças de nenhum dos benefícios dele;"},{"ref":"1 João 3:18","text":"Meus filhinhos, amemos não de palavra, nem de língua, mas sim com ação e verdade."},{"ref":"1 Pedro 2:9","text":"Mas vós sois a geração escolhida, o sacerdócio real, a nação santa, o povo adquirido; a fim de que anuncieis as virtudes daquele que vos chamou das trevas para a sua maravilhosa luz."},{"ref":"Jeremias 29:11","text":"Porque eu sei os pensamentos que penso quanto a vós, diz o SENHOR, pensamentos de paz, e não de mal, para vos dar um futuro com esperança."},{"ref":"1 Coríntios 13:7","text":"Tudo aguenta, tudo crê, tudo espera, tudo suporta."},{"ref":"Romanos 8:28","text":"E sabemos que todas as coisas juntamente contribuem para o bem daqueles que amam a Deus, dos que são chamados segundo o seu propósito."},{"ref":"João 14:1","text":"Não se perturbe vosso coração; credes em Deus, crede também em mim."},{"ref":"Filipenses 3:14","text":"e prossigo para o alvo, ao prêmio do chamado de cima, de Deus em Cristo Jesus."},{"ref":"Mateus 7:12","text":"Portanto tudo o que quiserdes que os outros vos façam, fazei-lhes vós também assim; porque esta é a Lei e os Profetas."},{"ref":"Hebreus 13:16","text":"E não vos esqueçais de fazer o bem e de compartilhar, pois Deus se agrada com tais sacrifícios."},{"ref":"Daniel 2:21","text":"E ele é o que muda os tempos e as estações; ele tira os reis, e confirma os reis; ele é o que dá a sabedoria aos sábios, e a conhecimento aos entendidos;"},{"ref":"Jeremias 17:8","text":"Porque ele será como a árvore plantada junto a águas, que estende suas raízes junto à corrente; não tem preocupação quando vier o calor, e sua folha permanece verde; e no ano de seca não se cansa, nem deixa de dar fruto."},{"ref":"Salmos 73:26","text":"Minha carne e meu coração desfalecem; porém Deus será a rocha do meu coração e minha porção para sempre."},{"ref":"1 Pedro 3:15","text":"Mas santificai a Deus como Senhor em vossos corações; e estai sempre preparados para responder com mansidão e respeito a todo aquele que vos pedir a razão da esperança que há em vós,"},{"ref":"João 11:25","text":"Disse-lhe Jesus: Eu sou a ressurreição, e a vida; quem crê em mim, ainda que esteja morto, viverá."},{"ref":"Salmos 19:14","text":"Sejam agradáveis as palavras de minha boca, e o pensamento do meu coração, diante de ti, ó SENHOR, minha rocha e meu Libertador."},{"ref":"Hebreus 13:8","text":"Jesus Cristo é o mesmo ontem, hoje, e eternamente."},{"ref":"Isaías 53:5","text":"Porém ele foi ferido por nossas transgressões, e esmagado por nossas perversidades; o castigo que nos traz a paz estava sobre ele, e por suas feridas fomos curados."},{"ref":"Mateus 5:16","text":"Assim brilhe vossa luz diante das pessoas, para que vejam vossas boas obras, e glorifiquem ao vosso Pai, que está nos céus."},{"ref":"2 Coríntios 9:7","text":"Cada qual faça como propõe em seu coração, não com tristeza, ou por obrigação; porque Deus ama ao que dá com alegria."},{"ref":"Atos 16:31","text":"E eles lhe disseram: Crê no Senhor Jesus Cristo, e serás salvo, tu e a tua casa."},{"ref":"Romanos 12:1","text":"Rogo-vos, pois, irmãos, pelas misericórdias de Deus, que apresenteis os vossos corpos como sacrifício vivo, santo e agradável a Deus, que é o vosso culto racional."},{"ref":"Apocalipse 21:4","text":"E Deus limpará toda lágrima dos olhos deles; e não haverá mais morte, nem pranto, nem clamor, nem mais haverá dor; porque as primeiras coisas já passaram.”"},{"ref":"Deuteronômio 31:8","text":"E o SENHOR é o que vai diante de ti; ele será contigo, não te deixará, nem te desamparará; não temas, nem te intimides."},{"ref":"João 1:12","text":"Mas a todos quantos o receberam, deu-lhes poder de serem feitos filhos de Deus: aos que creem em seu nome."},{"ref":"Apocalipse 3:20","text":"Eis que eu estou à porta, e bato; se alguém ouvir a minha voz, e abrir a porta, entrarei até ele, e cearei com ele, e ele comigo."},{"ref":"Salmos 145:18","text":"O SENHOR está perto de todos os que o chamam; de todos os que clamam a ele sinceramente."},{"ref":"Lamentações 3:22","text":"É pelas bondades do SENHOR que não somos consumidos, porque suas misericórdias não têm fim."},{"ref":"Judas 1:24","text":"E para aquele que é poderoso para vos guardar de tropeçar, e vos apresentar irrepreensíveis com alegria diante de sua glória;"},{"ref":"Romanos 1:16","text":"Porque não me envergonho do Evangelho de Cristo, pois é o poder de Deus para a salvação de todo aquele que crê, primeiramente do judeu, e também do grego."},{"ref":"Mateus 28:19","text":"Portanto ide, fazei discípulos a todas as nações, batizando-os em nome do Pai, do Filho, e do Espírito Santo,"},{"ref":"Josué 24:15","text":"E se mal vos parece servir ao SENHOR, escolhei hoje a quem sirvais; se aos deuses a os quais serviram vossos pais, quando estiveram da outra parte do rio, ou aos deuses dos amorreus em cuja terra habitais: que eu e minha casa serviremos ao SENHOR."},{"ref":"Colossenses 3:15","text":"E a paz de Deus, para a qual também fostes chamados em um só corpo, governe em vossos corações, e sede gratos."},{"ref":"Filipenses 4:13","text":"Posso todas as coisas em Cristo que me fortalece."},{"ref":"1 João 4:4","text":"Filhinhos, vós sois de Deus, e tendes vencido esses; pois maior é o que está em vós do que o que está no mundo."},{"ref":"Salmos 147:3","text":"Ele sara aos de coração partido, e os cura de suas dores."},{"ref":"Isaías 41:13","text":"Porque eu, o SENHOR teu Deus, te seguro pela tua mão direita, e te digo: Não temas; eu te ajudo."},{"ref":"Romanos 5:1","text":"Portanto, agora que somos justificados pela fé, temos paz com Deus por meio do nosso Senhor Jesus Cristo."},{"ref":"Salmos 143:8","text":"De madrugada faze com que eu ouça tua bondade, porque em ti confio; faze-me saber o caminho que devo seguir, porque a ti levanto minha alma."},{"ref":"1 João 1:9","text":"Se confessarmos nossos pecados, ele é fiel e justo para nos perdoar os pecados e nos purificar de toda injustiça."},{"ref":"Isaías 9:6","text":"Porque um menino nos nasceu, um filho nos foi dado; e o governo está sobre seus ombros; e seu nome se chama Maravilhoso, Conselheiro, Deus Forte, Pai da Eternidade, Príncipe da Paz."},{"ref":"2 Timóteo 4:7","text":"Lutei a boa luta, terminei a carreira, guardei a fé."},{"ref":"Gênesis 1:27","text":"E criou Deus o ser humano à sua imagem, à imagem de Deus o criou; macho e fêmea os criou."},{"ref":"Salmos 96:1","text":"Cantai ao SENHOR uma nova canção; cantai ao SENHOR toda a terra."},{"ref":"Mateus 5:44","text":"Porém eu vos digo: amai vossos inimigos, bendizei os que vos maldizem, fazei bem aos que vos odeiam, e orai pelos que vos maltratam e vos perseguem,"},{"ref":"Salmos 103:12","text":"Assim como o oriente está longe do ocidente, assim também ele tira para longe de nós nossas transgressões."},{"ref":"Jeremias 17:7","text":"Bendito o homem que confia no SENHOR, cuja confiança é o SENHOR;"},{"ref":"Salmos 90:12","text":"Ensina -nos a contar nossos dias de tal maneira que alcancemos um coração sábio."},{"ref":"1 João 3:1","text":"Vede quão grande amor o Pai tem nos dado, que fôssemos chamados filhos de Deus. Por isso o mundo não nos conhece, pois não conhece a ele."},{"ref":"Provérbios 3:5","text":"Confia no SENHOR com todo o teu coração; e não te apoies em teu próprio entendimento."},{"ref":"1 João 4:19","text":"Nós o amamos, porque ele nos amou primeiro."},{"ref":"Filipenses 4:19","text":"E meu Deus suprirá todas a vossas necessidades segundo as suas riquezas em glória em Cristo Jesus."},{"ref":"Efésios 4:32","text":"Em vez disso, sede benignos uns com os outros, misericordiosos, perdoando-vos uns aos outros, como também Deus vos perdoou em Cristo."},{"ref":"Provérbios 14:30","text":"O coração em paz é vida para o corpo, mas a inveja é como podridão nos ossos."},{"ref":"Josué 1:9","text":"Olha que te mando que te esforces e sejas valente: não temas nem desmaies, porque o SENHOR teu Deus será contigo onde quer que fores."},{"ref":"Salmos 139:14","text":"Eu te louvarei porque de um jeito assombroso e maravilhoso eu fui feito; maravilhosas são tuas obras; e minha alma sabe muito bem."},{"ref":"João 8:32","text":"E conhecereis a verdade, e a verdade vos libertará."},{"ref":"Tito 2:11","text":"Porque a graça salvadora de Deus se manifestou a todos os homens."},{"ref":"João 14:21","text":"Quem tem meus mandamentos, e os guarda, esse é o que me ama; e quem a mim me ama, será amado de meu Pai, e eu o amarei, e a ele me manifestarei."},{"ref":"Números 6:24","text":"O SENHOR te abençoe, e te guarde:"},{"ref":"Jeremias 33:3","text":"Clama a mim, e eu te responderei; e te direi coisas grandes e difíceis que tu não conheces."},{"ref":"2 Coríntios 4:18","text":"Por isso nós não prestamos atenção para as coisas visíveis, mas sim para as invisíveis; porque as coisas visíveis são temporárias, mas as invisíveis são eternas."},{"ref":"Habacuque 3:18","text":"Mesmo assim eu me alegrarei no SENHOR, terei prazer no Deus de minha salvação."},{"ref":"Salmos 103:1","text":"Louva ao SENHOR, ó minha alma; e que todo o meu interior louve ao seu santo nome."},{"ref":"Lucas 2:11","text":"que hoje na cidade de Davi vos nasceu o Salvador, que é Cristo, o Senhor."},{"ref":"Salmos 32:8","text":"Eu te instruirei, e de ensinarei o caminho que deves seguir; eu te aconselharei, e porei meus olhos em ti."},{"ref":"1 Pedro 5:7","text":"lançando sobre ele toda a vossa ansiedade; porque ele tem cuidado de vós."},{"ref":"Tiago 1:12","text":"Bendito é o homem que suporta a provação; pois, quando for aprovado, receberá a coroa da vida, que o Senhor prometeu aos que o amam."},{"ref":"João 15:4","text":"Estai em mim, e eu em vós; como o ramo de si mesmo não pode dar fruto, se não estiver na videira, assim vós também não, se não estiverdes em mim."},{"ref":"1 João 5:4","text":"Pois todo aquele que é nascido de Deus vence o mundo; e esta é a vitória que vence o mundo: a nossa fé."},{"ref":"Romanos 5:5","text":"E a esperança não frustra, porque o amor de Deus está derramado em nossos corações pelo Espírito Santo que nos foi dado."},{"ref":"Isaías 64:8","text":"Porém agora, SENHOR, tu és nosso Pai; nós somos barro, e tu és nosso oleiro; e todos nós somos obra de tuas mãos."},{"ref":"Colossenses 3:2","text":"Pensai nas coisas de cima, não nas que estão na terra."},{"ref":"João 14:15","text":"Se me amais, guardai meus mandamentos."},{"ref":"João 6:35","text":"E Jesus lhes disse: Eu sou o pão da vida; quem vem a mim de maneira nenhuma terá fome, e quem crê em mim nunca terá sede."},{"ref":"Marcos 9:23","text":"E Jesus lhe disse: Se podes crer, tudo é possível ao que crê."},{"ref":"Gálatas 5:1","text":"Estai, pois, firmes na liberdade com que Cristo nos libertou, e não volteis a vos prender com o jugo da escravidão."},{"ref":"Provérbios 11:25","text":"A alma generosa prosperará, e aquele que saciar também será saciado."},{"ref":"2 Timóteo 2:15","text":"Procura apresentar-te aprovado a Deuscomo um trabalhador que não tem de que se envergonhar, que usa bem a palavra da verdade."},{"ref":"1 Coríntios 10:31","text":"Portanto, ao comer, ou ao beber, ou ao fazer qualquer coisa, fazei tudo para a glória de Deus."},{"ref":"Colossenses 2:7","text":"com raízes firmes e edificados nele, e confirmados na fé, como fostes ensinados, abundando nela com gratidão."},{"ref":"Mateus 10:31","text":"Assim, não tenhais medo; mais valeis vós que muitos pardais."},{"ref":"1 Crônicas 16:34","text":"Celebrai a o SENHOR, porque é bom; Porque sua misericórdia é eterna."},{"ref":"Números 6:26","text":"O SENHOR levante a ti seu rosto, e ponha em ti paz."},{"ref":"1 Tessalonicenses 5:17","text":"Orai sem cessar."},{"ref":"Salmos 27:14","text":"Espera no SENHOR, esforça-te, e ele fortalecerá o teu coração; espera pois ao SENHOR."},{"ref":"Isaías 55:11","text":"Assim também será minha palavra, que não voltará a mim vazia; ao contrário, ela fará o que me agrada, e cumprirá aquilo para que a enviei."},{"ref":"Romanos 8:31","text":"Então, que diremos acerca dessas coisas? Se Deus é por nós, quem será contra nós?"},{"ref":"1 Samuel 16:7","text":"E o SENHOR respondeu a Samuel: Não olhes à sua aparência, nem à sua grande estatura, porque eu o rejeito; porque o SENHOR olha não o que o homem olha; pois que o homem olha o que está diante de seus olhos, mas o SENHOR olha o coração."},{"ref":"Salmos 33:4","text":"Porque a palavra do SENHOR é correta; e todas suas obras são fiéis."},{"ref":"Efésios 2:10","text":"Pois nós fomos feitos por ele, criados em Cristo Jesus para as boas obras, que Deus preparou para que nelas andássemos."},{"ref":"João 1:14","text":"E aquela Palavra se fez carne, e habitou entre nós; (e vimos sua glória, como glória do unigênito do Pai) cheio de graça e de verdade."},{"ref":"Salmos 121:7","text":"O SENHOR te guardará de todo mal; ele guardará a tua alma."},{"ref":"1 Pedro 1:3","text":"Bendito seja o Deus e Pai de nosso Senhor Jesus Cristo. Segundo sua grande misericórdia, ele nos regenerou para uma esperança viva, por meio da ressurreição de Jesus Cristo dentre os mortos."},{"ref":"Mateus 5:4","text":"Benditos são os que choram, porque eles serão consolados."},{"ref":"Mateus 5:14","text":"Vós sois a luz do mundo; não se pode esconder uma cidade fundada sobre o monte;"},{"ref":"Zacarias 4:6","text":"E ele falou comigo, dizendo: Esta é palavra do SENHOR a Zorobabel, que diz: Não se fará por força, nem por violência, mas sim por meu espírito, diz o SENHOR dos exércitos."},{"ref":"Provérbios 31:30","text":"A beleza é enganosa, e a formosura é passageira; mas a mulher que teme ao SENHOR, essa será louvada."},{"ref":"Salmos 71:5","text":"Pois tu és minha esperança, ó Senhor DEUS; tu és minha confiança desde minha juventude."},{"ref":"Isaías 61:1","text":"O Espírito do Senhor DEUS está sobre mim; pois o SENHOR me ungiu, para dar boas novas aos mansos; ele me enviou para sarar aos feridos de coração, para anunciar liberdade aos cativos, e libertação aos prisioneiros."},{"ref":"Mateus 11:29","text":"Tomai sobre vós o meu jugo e aprendei de mim, porque sou manso e humilde de coração; e encontrareis descanso para as vossas almas."},{"ref":"Apocalipse 22:13","text":"Eu sou o Alfa e o Ômega, o principio e o fim, o primeiro e o último.”"},{"ref":"Hebreus 10:24","text":"e sejamos atenciosos uns para com os outros, a fim de incentivar o amor e as boas obras;"},{"ref":"Sofonias 3:17","text":"O SENHOR está no meio de ti, guerreiro que salva; ele terá prazer em ti com alegria; ele te aquietará em seu amor, se encherá de alegria por causa de ti com júbilo."},{"ref":"Salmos 28:7","text":"O SENHOR é a minha força e meu escudo; meu coração confiou nele, e foi socorrido; por isso meu coração salta de alegria; e com meu canto eu o louvarei."},{"ref":"Salmos 34:4","text":"Busquei ao SENHOR. Ele me respondeu, e me livrou de todos os meus temores."},{"ref":"1 Coríntios 10:13","text":"Nenhuma tentação vos veio, que não fosse humana; porém Deus é fiel; que não vos deixará tentar mais do que o que podeis, antes com a tentação também dará a saída, para que a possais suportar."},{"ref":"Salmos 40:1","text":"Esperei com esperança no SENHOR, e ele se inclinou a mim, e ouviu o meu clamor."},{"ref":"2 Timóteo 1:7","text":"Pois Deus não nos deu espírito de medo; mas sim de força, de amor, e de moderação."},{"ref":"Lamentações 3:24","text":"O SENHOR é minha porção, diz a minha alma; portanto nele esperarei."},{"ref":"Gênesis 1:1","text":"No princípio criou Deus os céus e a terra."},{"ref":"Efésios 5:2","text":"e andai em amor, como também Cristo nos amou, e se entregou por nós como oferta e sacrifício de cheiro suave a Deus."},{"ref":"Isaías 26:3","text":"Tu guardarás em completa paz aquele que tem firme entendimento, pois ele confia em ti."},{"ref":"2 Coríntios 1:3","text":"Bendito seja o Deus e Pai de nosso Senhor Jesus Cristo, o Pai das misericórdias, e o Deus de toda consolação,"},{"ref":"Isaías 43:18","text":"Não vos lembreis das coisas passadas, nem considereis as antigas;"},{"ref":"Salmos 34:1","text":"Louvarei ao SENHOR em todo tempo; haverá louvor a ele continuamente em minha boca."},{"ref":"Salmos 127:1","text":"Se o SENHOR não estiver edificando a casa, em vão trabalham nela seus construtores; se o SENHOR não estiver guardando a cidade, em vão o guarda vigia."},{"ref":"João 20:29","text":"Disse-lhe Jesus: Porque me viste, Tomé, creste; bem-aventurados aqueles que não virem, e crerem."},{"ref":"Lucas 12:32","text":"Não temas, ó pequeno rebanho; porque vosso Pai se agradou de dar a vós o Reino."},{"ref":"Deuteronômio 6:5","text":"E Amarás ao SENHOR teu Deus de todo teu coração, e de toda tua alma, e com todo tua poder."},{"ref":"Romanos 8:39","text":"nem altura, nem profundeza, nem qualquer outra criatura poderá nos separar do amor de Deus, que está em Cristo Jesus, nosso Senhor."},{"ref":"Tiago 1:3","text":"sabendo que a prova da vossa fé produz perseverança."},{"ref":"Naum 1:7","text":"O SENHOR é bom, é fortaleza no dia da angústia; ele conhece os que nele confiam."},{"ref":"Salmos 90:17","text":"E que o agrado do SENHOR nosso Deus seja sobre nós; e confirma as obras de nossas mãos sobre nós; sim, a obra de nossas mãos, confirma!"},{"ref":"2 Coríntios 12:9","text":"Mas ele me disse: “Minha graça te basta, porque meu poder se aperfeiçoa na fraqueza”. Por isso, com muito prazer, eu me orgulharei nas minhas fraquezas, para que o poder de Cristo habite em mim."},{"ref":"Mateus 6:6","text":"Porém tu, quando orares, entra em teu quarto, fecha tua porta, e ora a teu Pai, que está em segredo; e teu Pai, que vê em segredo, ele te recompensará em público."},{"ref":"Isaías 49:15","text":"Pode, por acaso, uma mulher se esquecer do filho que ainda amamenta, de modo que não se compadeça do filho de seu próprio ventre? Ainda que elas se esquecessem, contudo, eu não me esquecerei de ti."},{"ref":"Romanos 12:10","text":"Amai-vos cordialmente uns aos outros com amor de irmãos, preferindo honrar uns aos outros."},{"ref":"Filipenses 1:6","text":"E disto tenho certeza: aquele que começou a boa obra em vós irá completá-la até o dia de Jesus Cristo."},{"ref":"Filipenses 4:11","text":"Não digo isso por causa de alguma necessidade, pois já aprendi a contentar-me com o que tenho."},{"ref":"Isaías 43:2","text":"Quando passares pelas águas, estarei contigo; e ao passares pelos rios, eles não te submergirão; quando passares pelo fogo, não te queimarás, nem a chamas arderão em ti."},{"ref":"Hebreus 4:15","text":"Pois não temos um Sumo Sacerdote que não possa se compadecer das nossas fraquezas; mas, sim, um que foi provado em tudo, conforme a nossa semelhança, porém sem pecado."},{"ref":"Isaías 41:10","text":"Não temas, porque eu estou contigo; não te assombres, porque eu sou teu Deus. Eu te fortaleço, te ajudo, e te sustento com a minha mão direita de justiça."},{"ref":"Isaías 40:29","text":"Ele dá força ao cansado, e multiplica as forças daquele que não tem vigor."},{"ref":"Lucas 15:7","text":"Digo-vos, que assim haverá mais alegria no céu por um pecador que se arrepende, do que por noventa e nove justos que não precisam de arrependimento."},{"ref":"Hebreus 4:12","text":"Porque a palavra de Deus é viva e eficaz, e mais afiada do que toda espada de dois gumes, e que penetra até a divisão da alma e do espírito, das juntas e das medulas, e é apta para julgar os pensamentos e intenções do coração."},{"ref":"2 Crônicas 7:14","text":"Se se humilhar meu povo, sobre os quais nem nome é invocado, e orarem, e buscarem meu rosto, e se converterem de seus maus caminhos; então eu ouvirei desde os céus, e perdoarei seus pecados, e sararei sua terra."},{"ref":"Salmos 62:8","text":"Confiai, povo, nele em todo o tempo; derramai vosso coração diante dele; Deus é nosso refúgio. (Selá)"},{"ref":"Hebreus 12:11","text":"De fato, no presente, nenhuma disciplina parece ser motivo de alegria, mas sim, de sofrimento; mas depois produz um fruto pacífico de justiça aos que foram exercitados por ela."},{"ref":"1 Pedro 4:10","text":"Cada um sirva aos outros segundo o dom que recebeu, como bons administradores da variada graça de Deus."},{"ref":"João 15:5","text":"Eu sou a videira, vós sois os ramos; quem está em mim, e eu nele, esse dá muito fruto; porque sem mim nada podeis fazer."},{"ref":"Efésios 2:8","text":"Porque pela graça sois salvos, por meio da fé; e isto não vem de vós; é dom de Deus;"},{"ref":"Salmos 100:4","text":"Entrai pelas portas dele com agradecimento, por seus pátios com canto de louvor; agradecei a ele, e bendizei o seu nome."},{"ref":"1 Coríntios 16:14","text":"Todas as vossas coisas sejam feitas em amor."},{"ref":"Eclesiastes 3:11","text":"Tudo ele fez belo ao seu tempo; também pôs a sensação de eternidade no coração deles, sem que o homem consiga entender a obra que Deus fez, desde o princípio até o fim."},{"ref":"João 15:12","text":"Este é meu mandamento: que vos ameis uns aos outros, assim como eu vos amei."},{"ref":"Filipenses 4:8","text":"No restante, meus irmãos, tudo o que é verdadeiro, tudo o que é respeitável, tudo o que é justo, tudo o que é puro, tudo o que é amável, tudo o que é de boa fama, se há alguma virtude, e se há algo digno de elogio, nisto pensai."},{"ref":"1 João 4:7","text":"Amados, nos amemos uns aos outros; porque o amor é de Deus, e todo aquele que ama é nascido de Deus e conhece a Deus."},{"ref":"1 Coríntios 15:58","text":"Portanto, meus amados irmãos, sede firmes, imóveis e sempre abundantes na obra do Senhor, sabendo que o vosso trabalho não é vão no Senhor."},{"ref":"Eclesiastes 3:1","text":"Para todas as coisas há um tempo determinado, e todo propósito abaixo do céu tem seu tempo."},{"ref":"Mateus 6:34","text":"Não andeis, pois, ansiosos pelo dia de amanhã, porque o amanhã cuidará de si mesmo. Basta a cada dia o seu mal."},{"ref":"Jeremias 32:17","text":"Ah Senhor DEUS! Eis que tu fizeste os céus e a terra com teu grande poder, e com teu braço estendido; não há coisa alguma que seja difícil para ti;"},{"ref":"Salmos 119:114","text":"Tu és meu refúgio e meu escudo; eu espero em tua palavra."},{"ref":"Salmos 55:22","text":"Entrega tuas preocupações ao SENHOR, e ele te sustentará; ele não permitirá que o justo fique caído para sempre."},{"ref":"1 Timóteo 6:6","text":"Mas grande lucro é a devoção divina acompanhada de contentamento."},{"ref":"João 13:35","text":"Nisto todos conhecerão que sois meus discípulos: se vós tiverdes amor uns aos outros."},{"ref":"2 Timóteo 3:16","text":"Toda a Escritura é divinamente inspirada e proveitosa para ensinar, para mostrar erros, para corrigir, e para instruir na justiça;"},{"ref":"Mateus 6:21","text":"Porque onde estiver o vosso tesouro, ali estará também o vosso coração."},{"ref":"Mateus 25:40","text":"E o Rei lhes responderá: “Em verdade vos digo que, todas as vezes que fizestes a um destes menores dos meus irmãos, fizestes a mim”."},{"ref":"Salmos 37:5","text":"Entrega o teu caminho ao SENHOR; confia nele, e ele agirá,"},{"ref":"João 15:7","text":"Se vós estiverdes em mim, e minhas palavras estiverem em vós, tudo o que quiserdes pedireis, e será feito para vós."},{"ref":"Hebreus 11:6","text":"Ora, sem fé é impossível agradar a Deus. Pois é necessário que aquele que se aproxima de Deus creia que ele existe, e que ele é recompensador dos que o buscam."},{"ref":"Efésios 6:11","text":"Revesti-vos de toda a armadura de Deus, para que possais estar firmes contra as ciladas do diabo."},{"ref":"Tiago 1:17","text":"Toda boa dádiva e todo dom perfeito vem do alto, e desce do Pai das luzes, em quem não há mudança nem sombra de variação."},{"ref":"Isaías 43:19","text":"Eis que farei uma coisa nova, agora surgirá; por acaso não a reconhecereis? Pois porei um caminho no deserto, e rios na terra vazia."},{"ref":"Salmos 34:18","text":"O SENHOR está perto daqueles que estão com o coração partido, e sava os aflitos de espírito."},{"ref":"Colossenses 3:12","text":"Por isso, como escolhidos de Deus, santos e amados, revesti-vos de sentimentos de misericórdia, bondade, humildade, mansidão, e paciência."},{"ref":"João 3:16","text":"Porque Deus amou ao mundo de tal maneira, que deu o seu Filho unigênito; para que todo aquele que nele crê não pereça, mas tenha a vida eterna."},{"ref":"Marcos 12:30","text":"amarás, pois, ao Senhor teu Deus com todo o teu coração, com toda a tua alma, com todo o teu entendimento, e com todas as tuas forças.” Deuteronômio 6:4-5 Este é o primeiro mandamento."},{"ref":"João 1:1","text":"No princípio era a Palavra, e a Palavra estava junto de Deus, e a Palavra era Deus."},{"ref":"Filipenses 4:4","text":"Alegrai-vos sempre no Senhor. Volto a dizer: alegrai-vos."},{"ref":"Salmos 119:18","text":"Abre meus olhos, para que eu veja as maravilhas de tua lei."},{"ref":"Lamentações 3:23","text":"Elas são novas a cada manhã; grande é a tua fidelidade."},{"ref":"1 Pedro 5:6","text":"Humilhai-vos, pois, debaixo da poderosa mão de Deus, para que ele vos exalte no tempo adequado,"},{"ref":"Provérbios 17:17","text":"O amigo ama em todo tempo, e o irmão nasce para ajudar na angústia."},{"ref":"Salmos 30:5","text":"Porque sua ira dura por um momento; mas seu favor dura por toda a vida; o choro fica pela noite, mas a alegria vem pela manhã."},{"ref":"Mateus 6:33","text":"Mas buscai primeiramente o Reino de Deus e a sua justiça, e todas estas coisas vos serão acrescentadas."},{"ref":"1 João 4:18","text":"No amor não há medo; pelo contrário, o perfeito amor expulsa o medo; pois o medo está relacionado ao castigo; e o que teme não está aperfeiçoado em amor."},{"ref":"Hebreus 11:1","text":"Ora, a fé é a certeza das coisas que se esperam, e a prova das coisas que não se veem."},{"ref":"2 Coríntios 4:17","text":"Porque nossa leve e momentânea aflição nos produz um peso eterno de excelentíssima glória."},{"ref":"Miqueias 6:8","text":"Ele já declarou a ti, ó ser humano, o que é bom; e que mais o SENHOR pede de ti, a não ser fazer o que é justo, amar a bondade, e andar humildemente com teu Deus?"},{"ref":"2 Pedro 1:3","text":"Como seu divino poder ele tem nos dado tudo o que pertence à vida e à devoção divina, por meio do conhecimento daquele que nos chamou à glória e virtude;"},{"ref":"Mateus 5:9","text":"Benditos são os pacíficos, porque eles serão chamados filhos de Deus."},{"ref":"Lucas 6:31","text":"E como vós quereis que as pessoas vos façam, fazei-lhes vós também da mesma maneira."},{"ref":"Provérbios 4:23","text":"Acima de tudo o que se deve guardar, guarda o teu coração; porque dele procedem as saídas da vida."},{"ref":"Provérbios 3:3","text":"Que a bondade e a fidelidade não te desamparem; amarra-as junto ao teu pescoço; escreve-as na tábua de teu coração."},{"ref":"Salmos 150:6","text":"Tudo quanto tem fôlego, louve ao SENHOR! Aleluia!"},{"ref":"Isaías 55:6","text":"Buscai ao SENHOR enquanto se pode achar; invocai-o enquanto ele está perto."},{"ref":"Mateus 5:7","text":"Benditos são os misericordiosos, porque eles alcançarão misericórdia."},{"ref":"Gálatas 2:20","text":"Já estou crucificado com Cristo. Estou vivendo não mais eu, mas Cristo vive em mim; e vivo a minha vida na carne por meio da fé no Filho de Deus, que me amou, e entregou a si mesmo por mim."},{"ref":"Mateus 24:35","text":"O céu e a terra passarão, mas minhas palavras de maneira nenhuma passarão."},{"ref":"Mateus 4:4","text":"Mas Jesus respondeu: Está escrito: Não só de pão viverá o ser humano, mas de toda palavra que sai da boca de Deus. Deuteronômio 8:3"},{"ref":"1 João 1:7","text":"Porém, se andamos na luz, como ele está na luz, temos comunhão uns com os outros, e o sangue de Jesus Cristo, seu Filho, nos purifica de todo pecado."},{"ref":"Marcos 11:24","text":"Portanto eu vos digo que tudo o que pedirdes orando, crede que recebereis, e vós o tereis."},{"ref":"Provérbios 19:21","text":"Há muitos pensamentos no coração do homem; porém o conselho do SENHOR prevalecerá."},{"ref":"2 Coríntios 5:17","text":"Portanto, se alguém está em Cristo, uma nova criatura é; as coisas velhas já passaram, eis que tudo se fez novo."},{"ref":"João 13:34","text":"Um novo mandamento vos dou: que vos ameis uns aos outros; tal como eu vos amei, também ameis vós uns aos outros."},{"ref":"Gênesis 28:15","text":"E eis que eu estou contigo, e te guardarei por onde quer que fores, e te farei voltar a esta terra; porque não te deixarei, até que eu tenha feito o que te disse.”"},{"ref":"Habacuque 3:19","text":"DEUS, o Senhor, é minha fortaleza; ele fará meus pés como os das corças, e me fará andar sobre meus lugares altos.(Para o regente, com instrumentos de cordas)."},{"ref":"1 Coríntios 15:57","text":"Mas graças a Deus, que nos dá vitória por meio do nosso Senhor Jesus Cristo."},{"ref":"Romanos 8:18","text":"Pois considero que as aflições deste tempo presente nem se comparam com a glória que nos será revelada."},{"ref":"Isaías 40:8","text":"A erva se seca, as flores caem; porém a palavra do nosso Deus continua firme para sempre."},{"ref":"Mateus 18:20","text":"Pois onde dois ou três estiverem reunidos em meu nome, ali eu estou no meio deles."},{"ref":"Êxodo 15:2","text":"O SENHOR é minha força, e minha canção, E foi-me por salvação: Este é meu Deus, e a este engrandecerei; Deus de meu pai, e a este exaltarei."},{"ref":"1 Timóteo 4:12","text":"Ninguém despreze a tua juventude, mas sê exemplo aos crentes, na palavra, no comportamento, no amor, em espírito, na fé, e na pureza."},{"ref":"Lucas 19:10","text":"Porque o Filho do homem veio para buscar, e para salvar o que tinha se perdido."},{"ref":"Miqueias 7:7","text":"Eu, porém, observarei ao SENHOR, esperarei ao Deus de minha salvação; meu Deus me ouvirá."},{"ref":"2 Samuel 22:31","text":"O caminho de Deus é perfeito; a palavra do SENHOR é purificada, é escudo é de todos os que nele confiam."},{"ref":"Efésios 6:10","text":"Por fim, meus irmãos, fortalecei-vos no Senhor e na força do seu poder."},{"ref":"Salmos 86:5","text":"Pois tu, Senhor, és bom, perdoador, e grande em bondade para todos os que clamam a ti."},{"ref":"Salmos 23:1","text":"O SENHOR é meu pastor, nada me faltará."},{"ref":"Isaías 55:8","text":"Pois meus pensamentos não são vossos pensamentos, nem vossos caminhos são meus caminhos, diz o SENHOR."},{"ref":"Isaías 43:1","text":"Porém agora assim diz o SENHOR, o teu Criador, ó Jacó, e o teu Formador, ó Israel: Não temas, porque eu te resgatei; chamei a ti por teu nome; tu és meu."},{"ref":"Salmos 136:1","text":"Agradecei ao SENHOR, porque ele é bom, porque sua bondade dura para sempre."},{"ref":"João 4:14","text":"Porém aquele que beber da água que eu lhe der, para sempre não terá sede, mas a água que eu lhe der se fará nele fonte de água, que salte para vida eterna."},{"ref":"Mateus 11:28","text":"Vinde a mim todos vós que estais cansados e sobrecarregados, e eu vos farei descansar."},{"ref":"Provérbios 31:25","text":"Força e glória são suas roupas, e ela sorri pelo seu futuro."},{"ref":"Atos 2:42","text":"E eles perseveravam na doutrina dos apóstolos, na comunhão, no partir do pão, e nas orações."},{"ref":"Atos 1:8","text":"Mas vós recebereis poder do Espírito Santo, que virá sobre vós; e vós sereis minhas testemunhas, tanto em Jerusalém como em toda a Judeia, e Samaria, e até ao último lugar da terra."},{"ref":"Salmos 121:8","text":"O SENHOR guardará tua saída e tua entrada, desde agora e para sempre."},{"ref":"Salmos 16:8","text":"Ponho ao SENHOR continuamente diante de mim; porque ele está à minha direita; nunca serei abalado."},{"ref":"Tiago 5:16","text":"Confessai as vossas culpas uns aos outros, e orai uns pelos outros, para que sejais curados. A oração de um justo muito pode efetuar."},{"ref":"Provérbios 27:17","text":"O ferro é afiado com ferro; assim também o homem afia o rosto de seu amigo."},{"ref":"2 Crônicas 16:9","text":"Porque os olhos do SENHOR contemplam toda a terra, para corroborar aos que têm coração íntegro com ele. Loucamente fizeste nisso; porque de agora em diante haverá guerra contra ti."},{"ref":"Deuteronômio 31:6","text":"Esforçai-vos e tende ânimo; não temais, nem tenhais medo deles: que o SENHOR teu Deus é o que vai contigo: não te deixará nem te desamparará."},{"ref":"Mateus 7:7","text":"Pedi, e vos será dado; buscai, e achareis; batei, e vos será aberto;"},{"ref":"Romanos 5:3","text":"E não somente isso, mas também nos alegramos nas tribulações, sabendo que a tribulação produz paciência;"},{"ref":"Mateus 19:26","text":"Jesus olhou para eles,e lhes respondeu: Para os seres humanos, isto é impossível; mas para Deus tudo é possível."},{"ref":"Salmos 66:20","text":"Bendito seja Deus, que não ignorou minha oração, nem sua bondade se desviou de mim."},{"ref":"Isaías 54:10","text":"Porque montes se removerão e morros se retirarão, porém minha bondade não se removerá de ti, nem o pacto de minha paz se retirará, diz o SENHOR, que tem compaixão de ti."},{"ref":"Mateus 5:8","text":"Benditos são os limpos de coração, porque eles verão a Deus."},{"ref":"Filipenses 2:4","text":"Cada um não cuide somente do que é seu; mas cada um cuide também do que é dos outros."},{"ref":"Salmos 118:24","text":"Este é o dia em que o SENHOR agiu; alegremos e enchamos de alegria nele."},{"ref":"Filipenses 4:7","text":"e a paz de Deus, que excede todo entendimento, guardará os vossos corações e as vossas mentes em Cristo Jesus."},{"ref":"Filipenses 1:21","text":"Pois, para mim, o viver é Cristo, e o morrer é lucro."},{"ref":"Mateus 5:3","text":"Benditos são os humildes de espírito, porque deles é o Reino dos céus."},{"ref":"Tiago 1:19","text":"Portanto, meus amados irmãos, toda pessoa seja pronta para ouvir, tardia para falar, tardia para se irar;"},{"ref":"Isaías 12:2","text":"Eis que Deus é minha salvação; nele confiarei, e não terei medo; porque minha força e minha canção é o SENHOR DEUS; e ele tem sido minha salvação."},{"ref":"Salmos 62:1","text":"Certamente minha alma se aquieta por causa de Deus; dele vem minha salvação."},{"ref":"Filipenses 2:3","text":"Nada façais por rivalidade egoísta ou por vanglória; ao contrário, por humildade cada um considere o outro superior a si mesmo."},{"ref":"Provérbios 16:9","text":"O coração do homem planeja seu caminho, mas é o SENHOR que dirige seus passos."},{"ref":"1 Tessalonicenses 5:18","text":"Agradecei em tudo, pois essa é a vontade de Deus em Cristo Jesus para vós mesmos."},{"ref":"João 10:10","text":"O ladrão não vem, senão para roubar, matar, e destruir; eu vim para que tenham vida, e a tenham em abundância."},{"ref":"Salmos 36:7","text":"Como é preciosa, SENHOR, a tua bondade! Porque os filhos dos homens se abrigam à sombra de tuas asas."},{"ref":"Salmos 119:11","text":"Guardei a tua palavra em meu coração, para eu não pecar contra ti."},{"ref":"Números 23:19","text":"Deus não é homem, para que minta; nem filho de homem para que se arrependa: ele disse, e não fará?; Falou, e não o executará?"},{"ref":"Lucas 6:38","text":"Dai, e será vos dado; medida boa, comprimida, sacudida e transbordante vos darão no vosso colo; pois com a mesma medida que medirdes vos medirão de volta."},{"ref":"Salmos 46:1","text":"Deus é nosso refúgio e força; socorro oportuno nas angústias."},{"ref":"Êxodo 33:14","text":"E ele disse: Meu rosto irá contigo, e te farei descansar."},{"ref":"Jó 19:25","text":"Pois eu sei que meu Redentor vive, e ao fim se levantará sobre a terra;"},{"ref":"Isaías 55:9","text":"Porque tal como os céus são mais altos que a terra, assim também meus caminhos são mais altos que vossos caminhos, e meus pensamentos mais altos que vossos pensamentos."},{"ref":"Marcos 10:27","text":"Porém, olhando Jesus para eles, disse: Para os seres humanos, é impossível; mas para Deus, não; porque para Deus tudo é possível."},{"ref":"Tiago 2:17","text":"Assim também a fé, se não tiver obras, é morta em si mesma."},{"ref":"Ezequiel 36:26","text":"E vos darei um novo coração, e porei um novo espírito dentro de vós; e tirarei de vossa carne o coração de pedra, e vos darei um coração de carne."},{"ref":"Tiago 4:7","text":"Sujeitai-vos, pois, a Deus; resisti ao diabo, e ele fugirá de vós."},{"ref":"1 Coríntios 13:4","text":"O amor é paciente, é bondoso; o amor não é invejoso; o amor não é orgulhoso, não é arrogante."},{"ref":"Lucas 18:27","text":"E ele disse: As coisas que são impossíveis para os seres humanos são possíveis para Deus."},{"ref":"Isaías 46:4","text":"E até vossa velhice eu serei o mesmo, e ainda até à idade dos cabelos grisalhos eu vos carregarei; eu vos fiz, e eu vos levarei; eu vos carregarei e vos livrarei."},{"ref":"Salmos 23:6","text":"Certamente o bem e a bondade me seguirão todos os dias de minha vida; e habitarei na casa do SENHOR por muitos e muitos dias."},{"ref":"2 Pedro 3:9","text":"O Senhor não é tardio em sua promessa (como alguns a consideram tardia); mas ele é paciente para conosco, não querendo que alguns pereçam, mas sim que todos venham ao arrependimento."},{"ref":"Lucas 1:37","text":"Pois para Deus nada será impossível."},{"ref":"Romanos 15:7","text":"Portanto, recebei uns aos outros, assim como também Cristo nos recebeu para a glória de Deus."},{"ref":"1 Tessalonicenses 5:11","text":"Portanto exortai-vos uns aos outros, e edificai-vos uns aos outros, como já fazeis."},{"ref":"1 Coríntios 16:13","text":"Vigiai, ficai firmes na fé, sede corajosos, e vos esforçai."},{"ref":"Números 6:25","text":"Faça resplandecer o SENHOR seu rosto sobre ti, e tenha de ti misericórdia:"},{"ref":"Gênesis 50:20","text":"Vós pensastes mal sobre mim, mas Deus o encaminhou para o bem, para fazer o que vemos hoje, para manter em vida muito povo."},{"ref":"Colossenses 3:14","text":"E acima de tudo isto, revesti-vos do amor, que é o vínculo da perfeição."},{"ref":"Romanos 12:21","text":"Não sejas vencido pelo mal, mas vence o mal com o bem."},{"ref":"Tiago 1:2","text":"Meus irmãos, tende toda alegria quando vos encontrardes em várias provações,"},{"ref":"Salmos 91:1","text":"Aquele que mora no esconderijo do Altíssimo, à sombra do Todo-Poderoso habitará."},{"ref":"Romanos 12:2","text":"E não vos conformeis com a presente era; mas transformai-vos pela renovação da vossa mentalidade, para que experimenteis qual seja a boa, agradável, e perfeita vontade de Deus."},{"ref":"Mateus 9:37","text":"Então disse aos seus discípulos: Em verdade a colheita é grande, porém os trabalhadores são poucos."},{"ref":"João 8:12","text":"Falou-lhes pois Jesus outra vez, dizendo: Eu sou a luz do mundo; quem me seguir não andará em trevas, mas terá luz de vida."},{"ref":"Apocalipse 21:5","text":"E o que estava sentado sobre o trono disse: “Eis que eu faço novas todas as coisas.” E ele me disse: “Escreve, porque estas palavras são verdadeiras e fiéis.”"},{"ref":"Filipenses 2:13","text":"pois é Deus quem opera em vós tanto o querer como o agir, conforme a sua boa vontade."},{"ref":"Salmos 107:1","text":"Agradecei ao SENHOR, porque ele é bom; porque sua bondade dura para sempre."},{"ref":"Hebreus 13:6","text":"De maneira que devemos ter a confiança de dizer: O Senhor é meu ajudador; não temerei o que o ser humano poderá fazer a mim. Salmos 118:6"},{"ref":"João 14:27","text":"A paz vos deixo, minha paz vos dou; vou dá- la a vós, não como o mundo a dá. Não se perturbe vosso coração, nem se atemorize."},{"ref":"Hebreus 12:2","text":"olhando para Jesus, Autor e aperfeiçoador da fé. Ele, pela alegria que lhe estava proposta, suportou a cruz, desprezando a humilhação, e assentou-se à direita do trono de Deus."},{"ref":"1 João 5:14","text":"E esta é a confiança que diante dele: que se pedirmos alguma coisa conforme a sua vontade, ele nos ouve."},{"ref":"2 Coríntios 5:7","text":"(Pois andamos pela fé, e não pela vista)."},{"ref":"Isaías 58:11","text":"E o SENHOR te guiará continuamente, fartará a tua alma mesmo em grandes secas, e fortalecerá teus ossos; e tu serás como um jardim regado, como um manancial de águas, cujas águas nunca faltam."},{"ref":"Marcos 10:45","text":"Porque também não veio o Filho do homem para ser servido, mas para servir, e dar sua vida em resgate por muitos."},{"ref":"Êxodo 14:14","text":"O SENHOR lutará por vós, e vós ficai quietos."},{"ref":"João 10:11","text":"Eu sou o bom Pastor; o bom Pastor dá sua vida pelas ovelhas."},{"ref":"João 17:17","text":"Santifica-os em tua verdade; tua palavra é a verdade."},{"ref":"Colossenses 1:17","text":"Ele existe antes de todas as coisas, e nele todas as coisas se mantêm."},{"ref":"Romanos 13:8","text":"A ninguém devais coisa alguma, a não ser o amor uns aos outros, pois quem ama o outro tem cumprido a Lei."},{"ref":"Salmos 91:11","text":"Porque ele ordenou aos anjos quanto a ti, para que guardem todos os teus caminhos."},{"ref":"Eclesiastes 4:12","text":"E se alguém prevalecer contra um, dois podem resistir contra ele; porque o cordão de três dobras não se rompe tão depressa."},{"ref":"Hebreus 4:16","text":"Portanto, acheguemo-nos com confiança ao trono da graça, para que possamos receber misericórdia e encontrar graça para sermos socorridos no tempo adequado."},{"ref":"Isaías 25:1","text":"Ó SENHOR, tu és meu Deus; eu te exaltarei, e louvarei o teu nome, pois tu tens feito maravilhas, teus conselhos antigos, com fidelidade e verdade."},{"ref":"Jeremias 31:3","text":"O SENHOR apareceu a mim já há muito tempo, dizendo: Com amor eterno eu tenho te amado; por isso com bondade te sustento."},{"ref":"Josué 1:8","text":"O livro desta lei nunca se apartará de tua boca: antes de dia e de noite meditarás nele, para que guardes e faças conforme tudo o que nele está escrito: porque então farás prosperar teu caminho, e tudo te sairá bem."},{"ref":"Marcos 16:15","text":"E disse-lhes: Ide por todo o mundo, pregai o Evangelho a toda criatura."},{"ref":"Tiago 1:22","text":"e sede praticantes da palavra, e não somente ouvintes, enganando a vós mesmos."},{"ref":"Lucas 10:27","text":"E respondendo ele, disse: Amarás ao Senhor teu Deus de todo teu coração, e de toda tua alma, e de todas tuas forças, e de todo teu entendimento; e amarás a teu próximo como a ti mesmo."},{"ref":"Oseias 6:3","text":"Conheçamos, e prossigamos em conhecer ao SENHOR; sua vinda está preparada como o nascer do sol; ele virá a nós como a chuva, como a chuva da primavera, que rega a terra."},{"ref":"Mateus 17:20","text":"E Jesus lhes respondeu: Por causa da vossa incredulidade; pois em verdade vos digo, que se tivésseis fé como um grão de mostarda, diríeis a este monte: “Passa-te daqui para lá”, E ele passaria. E nada vos seria impossível."},{"ref":"Atos 4:12","text":"E em nenhum outro há salvação; porque nenhum outro nome há abaixo do céu, dado entre os seres humanos, em quem devemos ser salvos."},{"ref":"Colossenses 3:16","text":"A palavra de Cristo habite abundantemente em vós com toda sabedoria, ensinando-vos e advertindo-vos uns aos outros; e cantai ao Senhor com salmos, hinos, e cânticos espirituais, com graça no vosso coração."},{"ref":"João 10:27","text":"Minhas ovelhas ouvem minha voz, e eu as conheço, e elas me seguem."},{"ref":"Provérbios 10:12","text":"O ódio desperta brigas; mas o amor cobre todas as transgressões."},{"ref":"Gálatas 5:13","text":"Pois vós, irmãos, fostes chamados para a liberdade. Somente não useis a liberdade como oportunidade para a carne; em vez disso, servi-vos uns aos outros pelo amor."},{"ref":"1 Pedro 4:8","text":"Mas, acima de tudo, tende fervoroso amor uns para com os outros; porque o amor cobrirá uma multidão de pecados."},{"ref":"Romanos 10:9","text":"Pois, se com a tua boca declarares que Jesus é Senhor, e em teu coração creres que Deus o ressuscitou dos mortos, serás salvo."},{"ref":"Colossenses 3:23","text":"E tudo quanto fizerdes, fazei de coração, como para o Senhor, e não para as pessoas."},{"ref":"Romanos 5:8","text":"Mas Deus prova o seu amor por nós através de Cristo haver morrido por nós, quando ainda éramos pecadores."},{"ref":"Salmos 25:5","text":"Guia-me em tua verdade, e ensina-me; porque tu és o Deus de minha salvação; eu espero por ti o dia todo."},{"ref":"1 Reis 8:56","text":"Bendito seja o SENHOR, que deu repouso ao seu povo Israel, conforme a tudo o que disse; nenhuma palavra falhou de todas as suas boas promessas que falou por meio de seu servo Moisés."},{"ref":"Salmos 139:23","text":"Examina-me, Deus, e conhece meu coração; prova-me, e conhece meus pensamentos."},{"ref":"Efésios 6:18","text":"orando em todo tempo com toda oração e súplica no Espírito, e vigiando nisso com toda perseverança e súplica por todos os santos,"},{"ref":"Hebreus 12:1","text":"Portanto nós também, posto que estamos rodeados por uma tão grande nuvem de testemunhas, deixemos toda sobrecarga, e o pecado que facilmente nos envolve, e corramos com perseverança a corrida que nos está proposta,"},{"ref":"Romanos 15:13","text":"O Deus da esperança vos encha de toda alegria e paz na fé, para que abundeis em esperança no poder do Espírito Santo."},{"ref":"Salmos 29:11","text":"O SENHOR dará força a seu povo; o SENHOR abençoará a seu povo com paz."},{"ref":"Salmos 133:1","text":"Vede como é bom e agradável que irmãos convivam em união!"},{"ref":"Colossenses 4:2","text":"Perseverai na oração, vigiando nela com gratidão."},{"ref":"Romanos 8:38","text":"Pois tenho certeza que nem a morte, nem a vida, nem anjos, nem principados, nem poderes, nem o presente, nem o futuro,"},{"ref":"Lamentações 3:25","text":"Bom é o SENHOR para os que nele esperam, para a alma que o busca."},{"ref":"Romanos 12:12","text":"Alegrai-vos na esperança. Sede pacientes na aflição. Perseverai na oração."},{"ref":"Salmos 37:7","text":"Descansa no SENHOR, e espera nele; não te irrites contra aquele cujo caminho prospera, nem com o homem que planeja maldades."},{"ref":"Romanos 3:23","text":"porque todos pecaram, e estão destituídos da glória de Deus;"},{"ref":"Salmos 84:11","text":"Porque o SENHOR Deus é sol e escudo; o SENHOR concederá graça e honra; ele não negará o bem aos que andam em integridade."},{"ref":"2 Pedro 3:18","text":"Mas crescei em graça e conhecimento de nosso Senhor e Salvador Jesus Cristo. A ele seja a glória, tanto agora como no dia da eternidade, Amém!"},{"ref":"Isaías 60:1","text":"Levanta-te! Brilha! Porque já chegou a tua luz; e a glória do SENHOR já está raiando sobre ti."},{"ref":"Salmos 63:1","text":"Deus, tu és meu Deus. Eu te busco ao amanhecer; minha alma tem sede de ti, minha carne muito te deseja, em terra seca, cansativa, sem águas."},{"ref":"Romanos 8:37","text":"Mas em todas estas coisas somos mais que vencedores, por meio daquele que nos amou."},{"ref":"Tiago 1:5","text":"Se algum de vós tem falta de sabedoria, peça a Deus, que concede generosamente a todos sem repreender, e lhe será dada."},{"ref":"Provérbios 17:22","text":"O coração alegre é um bom remédio, mas o espírito abatido faz os ossos se secarem."},{"ref":"João 14:6","text":"Jesus lhe disse: Eu sou o caminho, e a verdade, e a vida. Ninguém vem ao Pai, a não ser por mim."},{"ref":"Mateus 5:6","text":"Benditos são os que têm fome e sede de justiça, porque eles serão saciados."},{"ref":"1 Coríntios 6:19","text":"Ou não sabeis que vosso corpo é templo do Espírito Santo, o qual está em vós, o qual tendes de Deus, e que não sois de vós mesmos?"},{"ref":"Romanos 15:4","text":"Pois todas as coisas que foram escritas com antecedência foram escritas para o nosso ensino; para que, pela paciência e consolação das Escrituras, tenhamos esperança."},{"ref":"Isaías 40:31","text":"Mas os que confiam no SENHOR renovarão as forças, subirão com asas como águias; correrão, e não se cansarão; caminharão, e não se fatigarão."},{"ref":"1 João 4:8","text":"Aquele que não ama não conhece a Deus, porque Deus é amor."},{"ref":"Efésios 4:2","text":"com toda humildade e mansidão; com paciência, tolerando uns aos outros em amor."},{"ref":"Efésios 4:29","text":"Não saia de vossa boca palavra imoral; mas sim a boa para a edificação conforme a necessidade; para que comunique graça aos que a ouvem."},{"ref":"Provérbios 18:10","text":"O nome do SENHOR é uma torre forte; o justo correrá até ele, e ficará seguro."},{"ref":"Salmos 51:10","text":"Cria em mim um coração puro, ó Deus; e renova um espírito firme em meu interior."},{"ref":"Romanos 10:17","text":"Portanto, a fé vem pelo ouvir, e o ouvir pela palavra de Deus."},{"ref":"Salmos 121:2","text":"Meu socorro vem do SENHOR, que fez os céus e a terra."},{"ref":"Mateus 16:24","text":"Então Jesus disse a seus discípulos: Se alguém quiser vir após mim, negue-se a si mesmo, tome sobre si a sua cruz, e siga-me."},{"ref":"Romanos 8:1","text":"Portanto, agora, nenhuma condenação há para os que estão em Cristo Jesus, que não andam segundo a carne, mas sim segundo o Espírito."},{"ref":"Salmos 23:4","text":"Ainda que eu venha a andar pelo vale da sombra da morte, não temerei mal algum, porque tu estás comigo; tua vara e teu cajado me consolam."},{"ref":"Eclesiastes 4:9","text":"Dois são melhores do que um, porque eles têm melhor recompensa por seu trabalho."},{"ref":"1 Coríntios 13:13","text":"E agora continuam a fé, a esperança, e o amor, estes três; porém o maior destes é o amor."},{"ref":"Mateus 7:24","text":"Portanto todo o que ouve estas minhas palavras e as pratica, eu o compararei ao homem prudente, que construiu sua casa sobre a rocha."},{"ref":"Mateus 22:39","text":"E o segundo, semelhante a este, é: Amarás o teu próximo como a ti mesmo. Levítico 19:18"},{"ref":"Salmos 18:2","text":"O SENHOR é minha rocha, e minha fortaleza, e meu libertador, meu Deus, meu rochedo, em quem confio; é meu escudo, e a força da minha salvação, meu alto refúgio."},{"ref":"Salmos 37:4","text":"E agrada-te no SENHOR; e ele te dará os pedidos de teu coração."},{"ref":"Provérbios 15:1","text":"A resposta suave desvia o furor, mas a palavra pesada faz a ira aumentar."},{"ref":"João 14:2","text":"Na casa de meu Pai há muitas moradas; senão, eu vos diria; vou para vos preparar lugar."},{"ref":"Salmos 121:1","text":"Levanto meus olhos aos montes. De onde virá meu socorro?"},{"ref":"1 Coríntios 2:9","text":"Porém, assim como está escrito: “As coisas que o olho não viu, e não subiram que ao coração humano, são as que Deus preparou para os que o amam”. Isaías 64:4"},{"ref":"Rute 1:16","text":"E Rute respondeu: Não me rogues que te deixe, e que me aparte de ti: porque de onde quer que tu fores, irei eu; e de onde quer que viveres, viverei. Teu povo será meu povo, e teu Deus meu Deus."},{"ref":"Salmos 25:4","text":"Tu me fazes conhecer os teus caminhos; ensina-me teus lugares onde se deve andar."},{"ref":"Atos 20:35","text":"Em tudo eu vos tenho mostrado que trabalhando assim, é necessário dar suporte aos enfermos; e lembrar-se das palavras do Senhor Jesus, que disse: Mais bem-aventurado é dar do que receber."},{"ref":"Salmos 34:8","text":"Experimentai, e vede que o SENHOR é bom; bem-aventurado é o homem que confia nele."},{"ref":"Salmos 27:1","text":"O SENHOR é minha luz e minha salvação; a quem temerei? O SENHOR é a força da minha vida; de quem terei medo?"},{"ref":"Filipenses 3:13","text":"Irmãos, não considero como se já a tivesse obtido; mas uma coisa faço: esqueço as coisas que ficam para trás, e avanço para as que estão adiante,"},{"ref":"Mateus 5:5","text":"Benditos são os mansos, porque eles herdarão a terra."},{"ref":"Salmos 94:19","text":"Quando minhas preocupações se multiplicavam dentro de mim, teus consolos confortaram a minha alma."},{"ref":"Habacuque 3:17","text":"Ainda que a figueira não floresça, nem haja fruto nas vides, e falte o produto da oliveira, os campos não produzam alimento, as ovelhas sejam arrebatadas, e não haja vacas nos currais,"}];
+/* Versículo do dia: um diferente a cada dia (pelo calendário local), sempre da Bíblia Livre. */
+const dayNumber=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const vod=()=>VODS[dayNumber()%VODS.length];
+const CATS=['Reflexões','Orações','Estudos bíblicos','Aprendizados','Gratidão'];
+const HLN={amarelo:'Amarelo',verde:'Verde',azul:'Azul',rosa:'Rosa'};
+
+const I={
+  home:'<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>',
+  bible:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M11 6.5v4M9 8.5h4"/>',
+  book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+  pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.3a6.5 6.5 0 0 1 3.5 5.7"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  share:'<path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+  right:'<path d="m9 18 6-6-6-6"/>', left:'<path d="m15 18-6-6 6-6"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  check:'<path d="m5 12 5 5 9-10"/>', plus:'<path d="M12 5v14M5 12h14"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  hl:'<path d="M4 20h7"/><path d="m14.5 4.5 5 5L11 18H6v-5z"/>',
+  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  invite:'<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/>',
+  type:'<path d="M4 18 9 6l5 12M6 14h6M15 18l3-7 3 7"/>',
+  lamp:'<path d="M3 13h13.5a3.5 3.5 0 0 0 3.5-3.5V9h-2.5"/><path d="M4 13c0 3.3 3 6 7 6s7-2.7 7-6"/><path d="M8 21h6"/><path d="M11 9.5c-1.6-1.4-1.2-3.6 0-5.5 1.2 1.9 1.6 4.1 0 5.5z"/>',
+  flame:'<path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.6a5.5 5.5 0 0 1-11 0c0-2.7 1.6-4.4 2.7-5.4.3 2.1 1.3 3.2 2.4 3.5-.4-3.3-.6-5.9.4-8.7z"/>'
+};
+function ic(name,size=20,opts={}){
+  const fill=opts.fill||'none', stroke=opts.stroke||'currentColor', sw=opts.sw||1.7;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}" stroke="${fill!=='none'&&!opts.stroke?'none':stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name]}</svg>`;
+}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const snip=(s,n)=>s.length>n?s.slice(0,n).replace(/\s+\S*$/,'')+'…':s;
+const todayKey=(d=new Date())=>d.toISOString().slice(0,10);
+
+/* ---------- Conta e armazenamento ----------
+   MODO DE TESTE (padrão): as contas ficam salvas só neste navegador.
+   MODO FIREBASE: cole aqui a configuração do seu projeto
+   (Console do Firebase > Configurações do projeto > Seus apps > Web)
+   e ative "E-mail/senha" em Authentication > Sign-in method.
+   Exemplo: const FIREBASE_CONFIG={apiKey:"...",authDomain:"...",projectId:"...",appId:"..."}; */
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyBxq45q-poW1Q9mv0ULp_MEavAbg3oLIaU",
+  authDomain:"lampada-50c7b.firebaseapp.com",
+  projectId:"lampada-50c7b",
+  storageBucket:"lampada-50c7b.firebasestorage.app",
+  messagingSenderId:"181587245112",
+  appId:"1:181587245112:web:649353e528fad7a6278ecd"
+};
+const FB_VER='10.12.2';
+
+const LS={
+  get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+/* Dados de cada usuário. Depois, troque por Firestore. */
+const store={
+  load(uid){return LS.get('lampada:data:'+uid)},
+  save(uid,data){LS.set('lampada:data:'+uid,data)}
+};
+const prefersDark=()=>!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+const fresh=()=>({themeV:2,trans:'blivre',dark:true,font:19,last:null,readDays:[],best:0,chaptersRead:0,hl:{},fav:{},notes:[],amen:{}});
+
+let S=null, USER=null;
+const U={view:'inicio',book:'Salmos',chapter:23,testament:'AT',query:'',sel:null,showColors:false,cat:'Todas',draft:null,
+  auth:{mode:'entrar',name:'',handle:'',email:'',pass:'',show:false,error:'',info:'',busy:false}};
+const persist=()=>{if(USER&&S)store.save(USER.uid,S)};
+function startSession(user){
+  U.booting=false;LS.set('lampada:lastUser',user);
+  if(USER&&S&&USER.uid===user.uid){Object.assign(USER,user);LS.set('lampada:lastUser',USER);U.auth.busy=false;publishProfile();render(true);return}
+  if(USER&&USER.uid!==user.uid)socialStop();
+  USER=user;S=Object.assign(fresh(),store.load(user.uid)||{});
+  if(S.themeV!==2){S.themeV=2;S.dark=true;persist()}
+  U.view='inicio';U.sel=null;U.draft=null;U.cat='Todas';
+  U.auth={mode:'entrar',name:'',handle:'',email:'',pass:'',show:false,error:'',info:'',busy:false};
+  render();
+  socialStart();
+}
+function endSession(){socialStop();U.booting=false;LS.del('lampada:lastUser');document.getElementById('toast').classList.remove('show');USER=null;S=null;U.view='inicio';U.sel=null;U.draft=null;render()}
+
+async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const localAuth={
+  users(){return LS.get('lampada:users')||{}},
+  async signUp(name,email,pass){
+    const us=this.users(),k=email.toLowerCase();
+    if(us[k])throw{code:'auth/email-already-in-use'};
+    const salt=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+    const u={uid:'u'+Date.now(),name,email:k,salt,hash:await sha256(salt+pass),created:Date.now()};
+    us[k]=u;LS.set('lampada:users',us);LS.set('lampada:session',u.uid);return u;
+  },
+  async signIn(email,pass){
+    const u=this.users()[email.toLowerCase()];
+    if(!u||u.hash!==await sha256(u.salt+pass))throw{code:'auth/invalid-credential'};
+    LS.set('lampada:session',u.uid);return u;
+  },
+  current(){const id=LS.get('lampada:session');return Object.values(this.users()).find(u=>u.uid===id)||null}
+};
+let fb=null;
+const auth={
+  async init(){
+    if(!FIREBASE_CONFIG){const u=localAuth.current();u?startSession(u):render();return}
+    /* Abre direto na conta salva neste aparelho; o Firebase confirma em seguida. */
+    const cached=LS.get('lampada:lastUser');
+    if(cached&&cached.uid)startSession(cached);else{U.booting=true;render()}
+    try{
+      const base=`https://www.gstatic.com/firebasejs/${FB_VER}/`;
+      const {initializeApp}=await import(base+'firebase-app.js');
+      const m=await import(base+'firebase-auth.js');
+      const app=initializeApp(FIREBASE_CONFIG);
+      let a;
+      try{a=m.initializeAuth(app,{persistence:[m.indexedDBLocalPersistence,m.browserLocalPersistence]})}catch(_){a=m.getAuth(app)}
+      fb={m,a};
+      try{const f=await import(base+'firebase-firestore.js');fb.f=f;fb.db=f.getFirestore(app);if(USER)socialStart()}
+      catch(err){console.warn('Firestore indisponível',err)}
+      m.onAuthStateChanged(fb.a,u=>{
+        if(u){
+          const info={uid:u.uid,name:u.displayName||(USER&&USER.uid===u.uid&&USER.name)||u.email.split('@')[0],email:u.email,created:Date.parse(u.metadata.creationTime)||Date.now()};
+          if(USER&&USER.uid===u.uid){Object.assign(USER,info);LS.set('lampada:lastUser',USER);publishProfile();if(U.view==='perfil'||U.view==='inicio')render(true)}
+          else startSession(info);
+        }else endSession();
+      });
+    }catch(e){
+      if(!USER){U.booting=false;U.auth.error='Não foi possível conectar. Verifique sua internet e recarregue a página.';render()}
+    }
+  },
+  async signUp(name,email,pass){
+    if(!fb){startSession(await localAuth.signUp(name,email,pass));return}
+    const c=await fb.m.createUserWithEmailAndPassword(fb.a,email,pass);
+    await fb.m.updateProfile(c.user,{displayName:name});
+    startSession({uid:c.user.uid,name,email,created:Date.now()});
+  },
+  async signIn(email,pass){
+    if(!fb){startSession(await localAuth.signIn(email,pass));return}
+    await fb.m.signInWithEmailAndPassword(fb.a,email,pass);
+  },
+  async signOut(){
+    if(!fb){LS.del('lampada:session');endSession();return}
+    await fb.m.signOut(fb.a);
+  },
+  async reset(email){
+    if(!fb)throw{code:'local/reset'};
+    await fb.m.sendPasswordResetEmail(fb.a,email);
+  }
+};
+const AUTH_ERR={
+  'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.',
+  'auth/email-already-in-use':'Já existe uma conta com este e-mail. Tente entrar.','auth/invalid-email':'Digite um e-mail válido.',
+  'auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/too-many-requests':'Muitas tentativas. Espere um pouco e tente de novo.',
+  'auth/network-request-failed':'Sem conexão. Verifique sua internet.',
+  'local/reset':'No modo de teste não há recuperação de senha. Com o Firebase ligado, você recebe um e-mail para trocar a senha.'
+};
+const firstName=()=>(USER?.name||'').trim().split(/\s+/)[0]||'';
+const initials=()=>{const p=(USER?.name||'?').trim().split(/\s+/);return ((p[0]||'')[0]+((p[1]||'')[0]||'')).toUpperCase()};
+
+/* ---------- Amigos pelo @ (Firestore) ----------
+   usernames/{@}            -> {uid}                 um @ por pessoa, único
+   profiles/{uid}           -> {name, handle, streak, best, lastRead}   o que os amigos veem
+   friendRequests/{de_para} -> {from, to, status: 'pending' | 'accepted', ...}
+*/
+const GROUPS=[];   // grupos: próxima etapa
+const POSTS=[];    // reflexões: próxima etapa
+const cleanHandle=h=>norm(String(h||'').trim().replace(/^@+/,'')).replace(/\s+/g,'');
+function handleProblem(h){
+  if(!h)return 'Escolha um @.';
+  if(h.length<3)return 'Use pelo menos 3 caracteres.';
+  if(h.length>20)return 'Use no máximo 20 caracteres.';
+  if(!/^[a-z0-9._]+$/.test(h))return 'Use só letras sem acento, números, ponto ou _.';
+  if(/^[._]|[._]$/.test(h))return 'Não comece nem termine com ponto ou _.';
+  if(/[._]{2}/.test(h))return 'Não use dois símbolos seguidos.';
+  return '';
+}
+const suggestHandle=name=>norm(name||'').replace(/[^a-z0-9]+/g,'.').replace(/^\.+|\.+$/g,'').slice(0,20);
+const SOC={on:false,loaded:false,profile:null,reqIn:[],reqOut:[],friendProfiles:{},unsubs:[],profUnsubs:{}};
+const socOK=()=>!!(fb&&fb.db&&USER);
+const myHandle=()=>SOC.profile&&SOC.profile.handle||'';
+const F=()=>fb.f;
+const pdoc=uid=>F().doc(fb.db,'profiles',uid);
+const avatarVar=uid=>{let h=0;for(const c of String(uid))h=(h*31+c.charCodeAt(0))>>>0;return `var(--a${h%5})`};
+const initialsOf=name=>{const p=String(name||'?').trim().split(/\s+/);return ((p[0]||'?')[0]+((p[1]||'')[0]||'')).toUpperCase()};
+function socErr(e){console.warn('Firestore',e);if(e&&e.code==='permission-denied')toast('Sem permissão no Firestore. Confira as regras.')}
+function socialStop(){
+  SOC.unsubs.forEach(u=>{try{u()}catch(_){}});Object.values(SOC.profUnsubs).forEach(u=>{try{u()}catch(_){}});
+  Object.assign(SOC,{on:false,loaded:false,profile:null,reqIn:[],reqOut:[],friendProfiles:{},unsubs:[],profUnsubs:{}});
+}
+function socialStart(){
+  if(!socOK()||SOC.on)return;
+  SOC.on=true;const me=USER.uid,f=F(),reqs=f.collection(fb.db,'friendRequests');
+  SOC.unsubs.push(f.onSnapshot(pdoc(me),snap=>{SOC.profile=snap.exists()?snap.data():null;SOC.loaded=true;publishProfile();afterSocialChange()},socErr));
+  SOC.unsubs.push(f.onSnapshot(f.query(reqs,f.where('to','==',me)),qs=>{SOC.reqIn=qs.docs.map(d=>({id:d.id,...d.data()}));syncFriendSubs();afterSocialChange()},socErr));
+  SOC.unsubs.push(f.onSnapshot(f.query(reqs,f.where('from','==',me)),qs=>{SOC.reqOut=qs.docs.map(d=>({id:d.id,...d.data()}));syncFriendSubs();afterSocialChange()},socErr));
+}
+function friendIds(){
+  const ids=new Set();
+  SOC.reqIn.forEach(r=>{if(r.status==='accepted')ids.add(r.from)});
+  SOC.reqOut.forEach(r=>{if(r.status==='accepted')ids.add(r.to)});
+  return [...ids];
+}
+function syncFriendSubs(){
+  const want=new Set(friendIds()),f=F();
+  for(const id of Object.keys(SOC.profUnsubs))if(!want.has(id)){SOC.profUnsubs[id]();delete SOC.profUnsubs[id];delete SOC.friendProfiles[id]}
+  for(const id of want)if(!SOC.profUnsubs[id])SOC.profUnsubs[id]=f.onSnapshot(pdoc(id),s=>{SOC.friendProfiles[id]=s.exists()?s.data():{};afterSocialChange()},socErr);
+}
+function liveStreak(p){
+  if(!p||!p.lastRead)return 0;
+  const y=new Date();y.setDate(y.getDate()-1);
+  return (p.lastRead===todayKey()||p.lastRead===todayKey(y))?(p.streak||0):0;
+}
+function friends(){
+  const all=[...SOC.reqIn,...SOC.reqOut];
+  return friendIds().map(id=>{
+    const p=SOC.friendProfiles[id]||{}, r=all.find(x=>x.from===id||x.to===id)||{};
+    const name=p.name||(r.from===id?r.fromName:r.toName)||'Amigo';
+    const handle=p.handle||(r.from===id?r.fromHandle:r.toHandle)||'';
+    return {uid:id,name,handle,streak:liveStreak(p),readToday:p.lastRead===todayKey()};
+  }).sort((a,b)=>(b.readToday-a.readToday)||(b.streak-a.streak)||a.name.localeCompare(b.name));
+}
+const pendingIn=()=>SOC.reqIn.filter(r=>r.status==='pending');
+const pendingOut=()=>SOC.reqOut.filter(r=>r.status==='pending');
+function relationWith(uid){
+  if(friendIds().includes(uid))return 'friend';
+  if(pendingOut().some(r=>r.to===uid))return 'sent';
+  if(pendingIn().some(r=>r.from===uid))return 'received';
+  return 'none';
+}
+function publishProfile(){
+  if(!socOK()||!SOC.loaded||!S)return;
+  const p=SOC.profile||{}, last=S.readDays.length?S.readDays[S.readDays.length-1]:'';
+  const want={name:USER.name,streak:streak(),best:S.best,lastRead:last};
+  if(Object.keys(want).every(k=>p[k]===want[k]))return;
+  F().setDoc(pdoc(USER.uid),{...want,updatedAt:F().serverTimestamp()},{merge:true}).catch(socErr);
+}
+async function claimHandle(h){
+  const f=F(),me=USER.uid,old=myHandle();
+  if(old===h)return;
+  await f.runTransaction(fb.db,async tx=>{
+    const ref=f.doc(fb.db,'usernames',h),s=await tx.get(ref);
+    if(s.exists()&&s.data().uid!==me)throw{code:'handle/taken'};
+    if(!s.exists())tx.set(ref,{uid:me});
+    tx.set(pdoc(me),{handle:h,name:USER.name,updatedAt:f.serverTimestamp()},{merge:true});
+    if(old)tx.delete(f.doc(fb.db,'usernames',old));
+  });
+}
+async function handleTaken(h){
+  const s=await F().getDoc(F().doc(fb.db,'usernames',h));
+  return s.exists()&&(!USER||s.data().uid!==USER.uid);
+}
+const SOCIAL_VIEWS=['inicio','comunidade','perfil','addFriend','handle'];
+function afterSocialChange(){
+  if(U.pendingAdd&&SOC.loaded&&S){const h=U.pendingAdd;U.pendingAdd=null;U.prevView='comunidade';U.view='addFriend';U.find={q:h};render();A.findFriend();return}
+  if(S&&SOC_VIEWS_OK())render(true);
+}
+const SOC_VIEWS_OK=()=>SOCIAL_VIEWS.includes(U.view)&&!(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName));
+function inviteLink(){const h=myHandle();return location.origin+location.pathname+(h?`?amigo=${encodeURIComponent(h)}`:'')}
+
+function friendRow(f,right){
+  return `<div class="row" style="gap:12px;padding:12px 0;border-bottom:1px solid var(--line)">
+    <span class="avatar" style="width:44px;height:44px;background:${avatarVar(f.uid)};font-size:15px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px ${f.readToday?'var(--accent)':'transparent'}">${esc(initialsOf(f.name))}</span>
+    <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+      <span style="font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</span>
+      <span class="muted" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${f.handle?'@'+esc(f.handle):''}${f.sub?` · ${f.sub}`:''}</span>
+    </span>${right||''}</div>`;
+}
+function vComunidade(){
+  const head=`<div class="between" style="align-items:flex-end"><div><h1>Comunidade</h1><p class="sub">Caminhando junto</p></div>
+    <button class="btn" style="padding-left:10px" data-a="goAdd">${ic('invite',17)}Adicionar</button></div>`;
+  if(!socOK())return `<div class="pad fade" style="gap:24px">${head}${emptyCard('users','Conectando…','Aguarde um instante enquanto a comunidade carrega.','','')}</div>`;
+  if(!SOC.loaded)return `<div class="pad fade" style="gap:24px">${head}<p class="muted" style="margin:0;font-size:14px">Carregando…</p></div>`;
+  const fs=friends(), pin=pendingIn(), pout=pendingOut();
+  return `<div class="pad fade" style="gap:26px">${head}
+  ${myHandle()?'':emptyCard('user','Crie seu @ primeiro','Seus amigos vão te encontrar pelo seu @, como @'+esc(suggestHandle(USER.name)||'seu.nome')+'. O e-mail continua só seu.','Criar meu @','goHandle')}
+  ${pin.length?`<section style="display:flex;flex-direction:column">
+    <h2 style="margin-bottom:4px">Pedidos de amizade <span style="font-size:13px;font-weight:600;color:var(--accent-text);background:var(--accent);padding:2px 8px;border-radius:10px;vertical-align:2px">${pin.length}</span></h2>
+    ${pin.map(r=>friendRow({uid:r.from,name:r.fromName,handle:r.fromHandle},`<div class="row" style="gap:6px">
+      <button class="btn" style="height:36px;padding:0 12px" data-a="acceptReq" data-v="${esc(r.id)}">Aceitar</button>
+      <button class="icon-btn" style="width:36px;height:36px" data-a="declineReq" data-v="${esc(r.id)}" aria-label="Recusar pedido de ${esc(r.fromName)}">${ic('x',16,{sw:2})}</button></div>`)).join('')}
+  </section>`:''}
+  <section style="display:flex;flex-direction:column">
+    <h2 style="margin-bottom:4px">Amigos${fs.length?` <span class="muted" style="font-weight:500">· ${fs.length}</span>`:''}</h2>
+    ${fs.length?fs.map(f=>friendRow({...f,sub:f.readToday?'<span style="color:var(--accent-ink);font-weight:500">leu hoje</span>':'ainda não leu hoje'},
+      `<span class="row" style="gap:3px;font-size:14px;font-weight:600;flex-shrink:0"><span style="color:var(--flame);display:flex">${ic('flame',15,{fill:'currentColor'})}</span>${f.streak}</span>
+       <button class="icon-btn" style="width:36px;height:36px" data-a="removeFriend" data-v="${esc(f.uid)}" aria-label="Remover ${esc(f.name)} dos amigos">${ic('x',15,{sw:1.8})}</button>`)).join('')
+    :`<div style="margin-top:8px">${emptyCard('invite','Você ainda não tem amigos aqui','Toque em Adicionar e procure pelo @ de quem você quer acompanhar, ou mande seu link de convite.','Convidar amigos','invite')}</div>`}
+  </section>
+  ${pout.length?`<section style="display:flex;flex-direction:column">
+    <h2 style="margin-bottom:4px">Pedidos enviados</h2>
+    ${pout.map(r=>friendRow({uid:r.to,name:r.toName,handle:r.toHandle,sub:'aguardando'},`<button class="link" style="padding:10px 0 10px 10px" data-a="cancelReq" data-v="${esc(r.id)}">Cancelar</button>`)).join('')}
+  </section>`:''}
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <h2>Grupos de devocional</h2>
+    ${emptyCard('book','Em breve','Logo vocês vão poder criar grupos para ler o mesmo plano juntos.','','')}
+  </section>
+</div>`;
+}
+function vAddFriend(){
+  const F0=U.find||{q:''}, r=F0.result, rel=r?relationWith(r.uid):'none';
+  const btn={none:`<button class="btn" data-a="sendReq" ${F0.busy?'disabled':''}>Enviar pedido</button>`,
+    sent:`<span class="muted" style="font-size:14px">Pedido enviado</span>`,
+    received:`<button class="btn" data-a="acceptFrom" data-v="${r?esc(r.uid):''}">Aceitar pedido</button>`,
+    friend:`<span style="font-size:14px;font-weight:500;color:var(--accent-ink)">Já são amigos</span>`}[rel];
+  return `<div class="fade" style="display:flex;flex-direction:column;min-height:100%">
+  <div class="row" style="padding:14px 12px 6px"><button class="icon-btn" style="color:var(--text)" data-a="go" data-v="comunidade" aria-label="Voltar">${ic('left',22,{sw:1.8})}</button></div>
+  <div style="padding:6px 22px 32px;display:flex;flex-direction:column;gap:18px">
+    <div><h1>Adicionar amigo</h1><p class="sub">Procure pelo @ da pessoa.</p></div>
+    <form id="findForm" class="row" style="gap:8px" novalidate>
+      <label class="row" style="flex:1;gap:4px;height:50px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface)">
+        <span class="muted" style="font-size:16px">@</span>
+        <input id="fq" class="field" value="${esc(F0.q||'')}" placeholder="nome.do.amigo" aria-label="@ do amigo" autocomplete="off" autocapitalize="off" spellcheck="false" style="font-size:16px">
+      </label>
+      <button type="submit" class="btn" style="height:50px" ${F0.busy?'disabled':''}>Buscar</button>
+    </form>
+    ${F0.error?`<p role="alert" style="margin:0;font-size:14px;color:var(--danger)">${esc(F0.error)}</p>`:''}
+    ${F0.busy&&!r?`<p class="muted" style="margin:0;font-size:14px">Procurando…</p>`:''}
+    ${r?`<div class="card" style="border-radius:16px;padding:18px;display:flex;align-items:center;gap:14px">
+      <span class="avatar" style="width:52px;height:52px;background:${avatarVar(r.uid)};font-size:17px">${esc(initialsOf(r.name))}</span>
+      <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">${esc(r.name)}</span><span class="muted" style="font-size:14px">@${esc(r.handle)}</span></span>
+      ${btn}</div>`:''}
+    <div class="card" style="border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;margin-top:8px">
+      <span style="font-size:15px;font-weight:600">${myHandle()?`Seu @ é @${esc(myHandle())}`:'Você ainda não tem um @'}</span>
+      <span class="muted" style="font-size:14px;line-height:1.5">${myHandle()?'Mande seu link: quem abrir já cai na tela para te adicionar.':'Crie o seu para poder enviar pedidos de amizade.'}</span>
+      <button class="btn soft" style="align-self:flex-start;margin-top:4px" data-a="${myHandle()?'invite':'goHandle'}">${myHandle()?'Compartilhar meu convite':'Criar meu @'}</button>
+    </div>
+  </div></div>`;
+}
+function vHandle(){
+  const h=U.handleDraft??(myHandle()||suggestHandle(USER.name));
+  return `<div class="fade" style="display:flex;flex-direction:column;min-height:100%">
+  <div class="row" style="padding:14px 12px 6px"><button class="icon-btn" style="color:var(--text)" data-a="go" data-v="${U.prevView||'perfil'}" aria-label="Voltar">${ic('left',22,{sw:1.8})}</button></div>
+  <form id="handleForm" novalidate style="padding:6px 22px 32px;display:flex;flex-direction:column;gap:16px">
+    <div><h1>${myHandle()?'Mudar meu @':'Escolha seu @'}</h1><p class="sub" style="line-height:1.5">É como seus amigos vão te encontrar. Seu e-mail não aparece para ninguém.</p></div>
+    <label class="row" style="gap:4px;height:52px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface)">
+      <span class="muted" style="font-size:17px">@</span>
+      <input id="hq" class="field" value="${esc(h)}" placeholder="seu.nome" aria-label="Seu @" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" style="font-size:17px">
+    </label>
+    <p id="hHint" class="muted" style="margin:-6px 0 0;font-size:13px;line-height:1.5">${U.handleErr?`<span style="color:var(--danger)">${esc(U.handleErr)}</span>`:'De 3 a 20 caracteres: letras sem acento, números, ponto ou _.'}</p>
+    <button type="submit" class="btn" style="height:50px;justify-content:center" ${U.handleBusy?'disabled':''}>${U.handleBusy?'Salvando…':'Salvar'}</button>
+  </form></div>`;
+}
+
+/* ---------- Lógica ---------- */
+function streak(){
+  const set=new Set(S.readDays);let n=0;const d=new Date();
+  if(!set.has(todayKey(d)))d.setDate(d.getDate()-1);
+  while(set.has(todayKey(d))){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+const readToday=()=>S.readDays.includes(todayKey());
+function markRead(){
+  if(readToday())return;
+  S.readDays.push(todayKey());S.chaptersRead++;
+  const s=streak();if(s>S.best)S.best=s;persist();publishProfile();
+  toast(s===1?'Leitura registrada · sua ofensiva começou!':`Leitura de hoje registrada · ${s} dias seguidos`);
+}
+function openBook(book,chapter,verse){
+  U.book=book;U.chapter=chapter||1;U.sel=null;U.focus=verse||null;U.showColors=false;U.view='leitor';U.loadError=false;
+  S.last={book:U.book,chapter:U.chapter,verse:verse||1};persist();markRead();render();
+  if(chapterText(book,U.chapter)===undefined)loadBook(book).then(()=>{
+    if(U.view==='leitor'&&U.book===book){render(true);if(verse)scrollToVerse(verse)}
+  }).catch(()=>{if(U.view==='leitor'&&U.book===book){U.loadError=true;render(true)}});
+  else if(verse)scrollToVerse(verse);
+}
+function scrollToVerse(v){requestAnimationFrame(()=>{const el=document.getElementById('v'+v);if(el)el.scrollIntoView({block:'center'})})}
+let tTimer;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(()=>t.classList.remove('show'),2000)}
+async function shareText(text){
+  try{ if(navigator.share){await navigator.share({text});return} }catch(e){return}
+  try{await navigator.clipboard.writeText(text);toast('Copiado para compartilhar')}catch(e){toast('Não foi possível copiar')}
+}
+function fmtDate(ts){
+  const d=new Date(ts),now=new Date();
+  if(todayKey(d)===todayKey(now))return'Hoje';
+  const y=new Date(now);y.setDate(now.getDate()-1);
+  if(todayKey(d)===todayKey(y))return'Ontem';
+  return d.toLocaleDateString('pt-BR',{day:'numeric',month:'short'}).replace('.','');
+}
+const verseText=ref=>{if(typeof S?.fav?.[ref]==='string')return S.fav[ref];const v=VODS.find(x=>x.ref===ref);if(v)return v.text;const m=/^(.+) (\d+):(\d+)$/.exec(ref||'');if(!m)return'';const ch=chapterText(m[1],+m[2]);return ch?ch[m[3]-1]||'':''};
+
+/* ---------- Telas ---------- */
+function emptyCard(icon,title,text,btn,action){
+  return `<div class="card" style="border-radius:16px;padding:20px;display:flex;flex-direction:column;align-items:flex-start;gap:8px">
+    <span style="width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent-ink);display:flex;align-items:center;justify-content:center">${ic(icon,20)}</span>
+    <span style="font-size:16px;font-weight:600;margin-top:4px">${title}</span>
+    <span style="font-size:14px;line-height:1.5" class="muted">${text}</span>
+    ${btn?`<button class="btn soft" style="margin-top:6px" data-a="${action}">${btn}</button>`:''}
+  </div>`;
+}
+function homeFriends(){
+  const fs=socOK()&&SOC.loaded?friends():[];
+  if(!fs.length)return `<section style="display:flex;flex-direction:column;gap:12px"><h2>Leia com amigos</h2>
+    ${emptyCard('users','Ninguém por aqui ainda','Adicione amigos pelo @ para ver quem já leu hoje e manter a ofensiva juntos.','Adicionar amigos','goAdd')}</section>`;
+  const done=fs.filter(f=>f.readToday).length;
+  return `<section style="display:flex;flex-direction:column;gap:12px">
+    <div class="between"><h2>Amigos hoje</h2><button class="link" data-a="go" data-v="comunidade">Ver todos</button></div>
+    <button class="card press" data-a="go" data-v="comunidade" style="text-align:left;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+      <span style="font-size:15px;font-weight:600">${done===fs.length?'Todos os seus amigos já leram hoje':`${done} de ${fs.length} ${fs.length===1?'amigo já leu':'amigos já leram'} hoje`}</span>
+      <span class="row" style="gap:10px;flex-wrap:wrap">${fs.slice(0,6).map(f=>`<span style="display:flex;flex-direction:column;align-items:center;gap:4px;width:48px">
+        <span class="avatar" style="width:40px;height:40px;background:${avatarVar(f.uid)};font-size:14px;box-shadow:0 0 0 2px var(--surface),0 0 0 4px ${f.readToday?'var(--accent)':'var(--line)'}">${esc(initialsOf(f.name))}</span>
+        <span class="muted" style="font-size:11px;max-width:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(String(f.name).split(' ')[0])}</span></span>`).join('')}</span>
+    </button></section>`;
+}
+function vInicio(){
+  const h=new Date().getHours();
+  const greet=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+  const wd=(new Date().getDay()+6)%7, set=new Set(S.readDays);
+  let doneWeek=0;
+  const week=['S','T','Q','Q','S','S','D'].map((l,i)=>{
+    const d=new Date();d.setDate(d.getDate()-wd+i);
+    const done=set.has(todayKey(d)), today=i===wd;if(done)doneWeek++;
+    const box=done?'background:var(--accent);box-shadow:0 0 14px var(--glow);border:0'
+      :today?'background:transparent;border:1.5px dashed var(--accent)':'background:var(--surface2);border:1px solid var(--line)';
+    return `<div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+      <span style="font-size:12px;font-weight:${today?700:600};color:${today?'var(--text)':'var(--muted)'}">${l}</span>
+      <span style="width:32px;height:32px;border-radius:10px;${box};color:var(--accent-text);display:flex;align-items:center;justify-content:center">${done?ic('check',15,{sw:3}):''}</span></div>`}).join('');
+  const st=streak(), vodFav=!!S.fav[vod().ref], isNew=!S.readDays.length&&!S.notes.length;
+  const headline=readToday()?['Leitura de hoje feita.','Continue assim.']:isNew?['Que bom ter você aqui.','Comece sem pressa.']:['Um capítulo hoje.','Sem pressa.'];
+  return `<div class="pad fade" style="gap:18px;padding-top:20px">
+  <div class="between">
+    <span class="wordmark" style="font-size:24px" aria-label="lâmpada">lâmpada<i aria-hidden="true"></i></span>
+    <div class="row" style="gap:8px">
+      <span title="Dias seguidos de leitura" style="display:flex;align-items:center;gap:5px;height:36px;padding:0 12px;border-radius:18px;background:var(--surface);border:1px solid var(--line);font-weight:800;font-size:15px;color:var(--flame)">${ic('flame',17,{fill:'currentColor'})}${st}</span>
+    </div>
+  </div>
+  <div style="margin-top:4px">
+    <p class="muted" style="margin:0;font-size:15px">${greet}, ${esc(firstName())}</p>
+    <h1 style="margin-top:4px;font-size:30px">${headline[0]}<br><span style="color:var(--accent)">${headline[1]}</span></h1>
+  </div>
+  <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:14px">
+    <p class="eyebrow"><span class="dot"></span>Versículo do dia</p>
+    <p class="serif" style="margin:0;font-size:21px;line-height:1.45">${esc(vod().text)}</p>
+    <div class="between">
+      <span style="font-size:13px;font-weight:600;color:var(--accent-ink)">${vod().ref}</span>
+      <div class="row" style="margin-right:-10px">
+        <button class="icon-btn" data-a="favRef" data-v="${vod().ref}" aria-label="Favoritar versículo do dia" aria-pressed="${vodFav}">${ic('star',20,vodFav?{fill:'var(--accent)',stroke:'var(--accent)'}:{})}</button>
+        <button class="icon-btn" data-a="shareVod" aria-label="Compartilhar versículo do dia">${ic('share')}</button>
+      </div>
+    </div>
+  </div>
+  <button class="press" data-a="continue" style="display:flex;align-items:center;gap:14px;padding:18px;border-radius:24px;border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-text);text-align:left;box-shadow:0 10px 30px var(--glow)">
+    <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:17px;font-weight:800">${S.last?'Continuar leitura':'Começar a leitura'}</span><span style="font-size:13px;opacity:.75;font-weight:500">${S.last?`${esc(S.last.book)} ${S.last.chapter} · versículo ${S.last.verse}`:'Sugestão: Salmos 23'}</span></span>
+    <span style="width:46px;height:46px;border-radius:50%;background:#111;color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic('right',22,{sw:2.4})}</span>
+  </button>
+  <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:14px">
+    <div class="between"><span style="font-size:16px;font-weight:700">Sua semana</span><span class="muted" style="font-size:13px">${doneWeek} de 7 dias</span></div>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">${week}</div>
+    <p class="muted" style="margin:0;font-size:13px">${readToday()?`Você já leu hoje · ${st} ${st===1?'dia seguido':'dias seguidos'}`:st?`Leia hoje para manter seus ${st} ${st===1?'dia':'dias'} de ofensiva.`:'Leia um capítulo hoje para começar sua ofensiva.'}</p>
+  </div>
+  <section style="display:flex;flex-direction:column;gap:12px">
+    <div class="between"><h2>Últimas anotações</h2>${S.notes.length?'<button class="link" data-a="go" data-v="notas">Ver todas</button>':''}</div>
+    ${S.notes.length?'':emptyCard('pen','Seu diário começa aqui','Guarde reflexões, orações e o que você aprender na leitura.','Escrever anotação','newNote')}
+    ${S.notes.slice(0,2).map(n=>`<button class="card press" data-a="editNote" data-v="${n.id}" style="text-align:left;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:6px">
+      <span style="font-size:12px" class="muted">${esc(n.cat)} · ${fmtDate(n.date)}</span>
+      <span style="font-size:16px;font-weight:600">${esc(n.title)}</span>
+      <span style="font-size:14px;line-height:1.45" class="muted">${esc(snip(n.body,90))}</span></button>`).join('')}
+  </section>
+  ${homeFriends()}
+</div>`;
+}
+
+function bookList(){
+  const raw=U.query.trim(), q=norm(raw);
+  const ref=/^(.+?)\s+(\d+)(?::(\d+))?$/.exec(raw);
+  const qBook=q.replace(/\s*\d+(:\d+)?$/,'');
+  const src=q?ALL.filter(b=>norm(b[0]).includes(qBook)):(U.testament==='AT'?AT:NT);
+  let html='';
+  html+=src.map(([name,ch])=>{
+    let c='',v='',act='pickBook';
+    if(ref&&norm(name).startsWith(norm(ref[1]))){c=Math.min(+ref[2],ch);v=ref[3]||'';act='openRef'}
+    return `<button class="list-btn" data-a="${act}" data-book="${name}" data-ch="${c}" data-verse="${v}">
+    <span style="flex:1;font-size:16px;font-weight:500">${name}${c?` <span class="muted" style="font-weight:400">${c}${v?':'+v:''}</span>`:''}</span><span style="font-size:13px" class="muted">${ch} ${ch===1?'capítulo':'capítulos'}</span><span class="muted" style="display:flex">${ic('right',16,{sw:1.8})}</span></button>`}).join('');
+  if(q.length>=3&&!ref){
+    const hits=wordHits(q), loaded=loadedCount();
+    html+=`<div style="display:flex;flex-direction:column;gap:8px;margin-top:${src.length?20:0}px">
+      <p class="eyebrow" style="color:var(--muted)">No texto${hits.length?` · ${hits.length>=MAXHITS?MAXHITS+'+':hits.length} ${hits.length===1?'versículo':'versículos'}`:''}</p>
+      ${hits.map(h=>`<button class="card press" data-a="openRef" data-book="${h.book}" data-ch="${h.ch}" data-verse="${h.v}" style="text-align:left;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px">
+      <span style="font-size:12px;font-weight:600;color:var(--accent-ink)">${h.book} ${h.ch}:${h.v}</span><span class="serif" style="font-size:15px;line-height:1.5">${esc(snip(h.text,160))}</span></button>`).join('')}
+      ${loaded<IDS.length?(U.searching?`<p class="muted" style="margin:4px 0;font-size:14px">Carregando a Bíblia para buscar…</p>`
+        :`<button class="btn soft" data-a="searchAll" style="align-self:flex-start">${ic('search',16,{sw:1.8})}Buscar “${esc(snip(raw,24))}” na Bíblia toda</button>`)
+        :(hits.length?'':`<p class="muted" style="margin:4px 0;font-size:14px">Nenhum versículo com “${esc(raw)}”.</p>`)}
+    </div>`;
+  }else if(!src.length){
+    html=`<p class="muted" style="margin:20px 0 0;font-size:14px;text-align:center">Nada encontrado para “${esc(raw)}”.</p>`;
+  }
+  return html;
+}
+function credit(){
+  return `<p class="muted" style="margin:0;font-size:12px;line-height:1.5">Texto bíblico: ${esc(curTrans().credit)}</p>`;
+}
+function vBiblia(){
+  const seg=(k,l)=>`<button data-a="testament" data-v="${k}" style="height:40px;border:0;border-radius:9px;background:${U.testament===k?'var(--surface)':'transparent'};color:${U.testament===k?'var(--text)':'var(--muted)'};font-size:14px;font-weight:500;transition:background .2s">${l}</button>`;
+  return `<div class="pad fade" style="gap:18px">
+  <div><h1>Bíblia</h1><p class="sub"><button data-a="goTrans" style="border:0;background:transparent;padding:6px 0;font-size:14px;color:var(--accent-ink);font-weight:500;display:inline-flex;align-items:center;gap:2px">${esc(curTrans().name)} ${ic('right',14,{sw:2})}</button></p></div>
+  <label class="row" style="gap:10px;height:48px;padding:0 14px;border-radius:14px;background:var(--surface2);color:var(--muted)">
+    ${ic('search',18,{sw:1.8})}
+    <input id="q" value="${esc(U.query)}" placeholder="Livro, palavra ou versículo (ex.: João 3:16)" aria-label="Buscar na Bíblia" class="field" style="font-size:15px;color:var(--text)" autocomplete="off">
+  </label>
+  <div id="segWrap" style="display:${U.query.trim()?'none':'grid'};grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--surface2)">${seg('AT','Antigo Testamento')}${seg('NT','Novo Testamento')}</div>
+  <div id="books" style="display:flex;flex-direction:column">${bookList()}</div>
+  ${credit()}
+</div>`;
+}
+function vTraducoes(){
+  const cur=curTrans().id;
+  return `<div class="fade" style="display:flex;flex-direction:column;min-height:100%">
+  <div class="row" style="padding:14px 12px 6px"><button class="icon-btn" style="color:var(--text)" data-a="go" data-v="${U.prevView||'biblia'}" aria-label="Voltar">${ic('left',22,{sw:1.8})}</button></div>
+  <div style="padding:6px 22px 32px;display:flex;flex-direction:column;gap:18px">
+    <div><h1>Tradução</h1><p class="sub">A escolhida vale para a leitura e a busca.</p></div>
+    <div role="radiogroup" aria-label="Tradução da Bíblia" style="display:flex;flex-direction:column;gap:10px">
+    ${TRANS.map(t=>{const on=t.id===cur;return `<button role="radio" aria-checked="${on}" data-a="setTrans" data-v="${t.id}" class="card press" style="text-align:left;border-radius:16px;padding:16px 18px;display:flex;align-items:center;gap:14px;${on?'border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)':''}">
+      <span style="flex:1;display:flex;flex-direction:column;gap:4px"><span style="font-size:16px;font-weight:600">${t.name}${t.id==='blivre'?' <span style="font-size:12px;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);padding:2px 8px;border-radius:6px;vertical-align:2px">Principal</span>':''}</span>
+      <span class="muted" style="font-size:14px;line-height:1.4">${t.desc}</span></span>
+      <span style="width:22px;height:22px;border-radius:50%;border:2px solid ${on?'var(--accent)':'var(--line)'};display:flex;align-items:center;justify-content:center;flex-shrink:0">${on?'<span style="width:10px;height:10px;border-radius:50%;background:var(--accent)"></span>':''}</span></button>`}).join('')}
+    </div>
+  </div></div>`;
+}
+function vCapitulos(){
+  const n=bookChapters(U.book);
+  const cur=S.last&&S.last.book===U.book?S.last.chapter:0;
+  return `<div class="fade" style="display:flex;flex-direction:column;min-height:100%">
+  <div class="row" style="padding:14px 12px 6px;gap:4px">
+    <button class="icon-btn" style="color:var(--text)" data-a="go" data-v="biblia" aria-label="Voltar aos livros">${ic('left',22,{sw:1.8})}</button>
+  </div>
+  <div style="padding:6px 22px 32px;display:flex;flex-direction:column;gap:18px">
+    <div><h1>${esc(U.book)}</h1><p class="sub">${n} ${n===1?'capítulo':'capítulos'} · escolha um</p></div>
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px">
+      ${Array.from({length:n},(_,i)=>i+1).map(c=>`<button data-a="openRef" data-book="${U.book}" data-ch="${c}" style="height:52px;border-radius:12px;border:1px solid ${c===cur?'var(--accent)':'var(--line)'};background:${c===cur?'var(--accent-soft)':'var(--surface)'};color:${c===cur?'var(--accent-ink)':'var(--text)'};font-size:16px;font-weight:${c===cur?600:500}">${c}</button>`).join('')}
+    </div>
+  </div>
+</div>`;
+}
+function neighbor(dir){
+  const i=ALL.findIndex(b=>b[0]===U.book);
+  let c=U.chapter+dir, b=i;
+  if(c<1){b=i-1;if(b<0)return null;c=ALL[b][1]}
+  else if(c>ALL[i][1]){b=i+1;if(b>=ALL.length)return null;c=1}
+  return {book:ALL[b][0],chapter:c};
+}
+function vLeitor(){
+  const key=`${U.book} ${U.chapter}`, text=chapterText(U.book,U.chapter);
+  const prev=neighbor(-1), next=neighbor(1);
+  const verses=text?text.map((t,i)=>{if(!t)return'';const ref=`${key}:${i+1}`,c=S.hl[ref];
+    return `<button class="verse${U.sel===i+1||(U.sel==null&&U.focus===i+1)?' sel':''}" data-a="sel" data-v="${i+1}" id="v${i+1}" style="font-size:${S.font}px;${c?`background:var(--hl-${c})`:''}"><sup>${i+1}</sup>${esc(t)}${S.fav[ref]?` <span style="color:var(--accent);display:inline-flex;vertical-align:-1px" role="img" aria-label="Favorito">${ic('star',13,{fill:'currentColor'})}</span>`:''}</button>`}).join(''):'';
+  let body;
+  if(text)body=`<div style="padding:10px 20px 8px;display:flex;flex-direction:column;gap:2px">${verses}</div>
+    <p style="margin:6px 28px 0;font-size:13px" class="muted">Toque em um versículo para destacar, salvar ou anotar.</p>`;
+  else if(U.loadError)body=`<div style="margin:24px 22px 0;padding:22px;border-radius:16px;border:1px dashed var(--line);display:flex;flex-direction:column;gap:8px">
+    <p style="margin:0;font-size:15px;font-weight:600">Não foi possível abrir ${esc(U.book)}</p>
+    <p style="margin:0;font-size:14px;line-height:1.5" class="muted">Verifique sua conexão com a internet e tente de novo.</p>
+    <button class="btn soft" style="align-self:flex-start;margin-top:6px" data-a="openRef" data-book="${U.book}" data-ch="${U.chapter}">Tentar de novo</button></div>`;
+  else body=`<div style="padding:10px 28px;display:flex;flex-direction:column;gap:14px" aria-busy="true">${[92,100,84,96,70,88].map(w=>`<span style="display:block;height:14px;width:${w}%;border-radius:7px;background:var(--surface2)"></span>`).join('')}</div>`;
+  return `<div class="fade" style="display:flex;flex-direction:column;min-height:100%">
+  <div class="between" style="padding:14px 12px 6px">
+    <button class="icon-btn" style="color:var(--text)" data-a="go" data-v="biblia" aria-label="Voltar aos livros">${ic('left',22,{sw:1.8})}</button>
+    <button data-a="goTrans" aria-label="Trocar tradução" style="height:40px;padding:0 12px;border:0;border-radius:10px;background:transparent;font-size:13px;font-weight:600;color:var(--muted)">${esc(curTrans().short)} ▾</button>
+    <div class="row" style="gap:2px;background:var(--surface2);border-radius:12px;padding:2px">
+      <button data-a="font" data-v="-1" aria-label="Diminuir texto" style="width:40px;height:40px;border:0;background:transparent;font-family:var(--serif);font-size:14px">A</button>
+      <button data-a="font" data-v="1" aria-label="Aumentar texto" style="width:40px;height:40px;border:0;background:transparent;font-family:var(--serif);font-size:20px">A</button>
+    </div>
+  </div>
+  <button data-a="pickBook" data-book="${U.book}" aria-label="Escolher outro capítulo de ${esc(U.book)}" style="align-self:flex-start;border:0;background:transparent;text-align:left;padding:18px 28px 8px">
+    <span style="display:flex;align-items:center;gap:4px;font-size:13px;font-weight:500;letter-spacing:.06em;text-transform:uppercase" class="muted">${esc(U.book)} ${ic('right',14,{sw:2})}</span>
+    <span class="serif" style="display:block;margin-top:2px;font-size:44px;font-weight:500;line-height:1.2">${U.chapter}</span></button>
+  ${body}
+  <div class="between" style="margin-top:auto;padding:22px 16px 10px">
+    ${prev?`<button class="btn ghost" style="padding-left:8px;max-width:48%" data-a="openRef" data-book="${prev.book}" data-ch="${prev.chapter}">${ic('left',18,{sw:1.8})}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(prev.book)} ${prev.chapter}</span></button>`:'<span></span>'}
+    ${next?`<button class="btn ghost" style="padding-right:8px;max-width:48%" data-a="openRef" data-book="${next.book}" data-ch="${next.chapter}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(next.book)} ${next.chapter}</span>${ic('right',18,{sw:1.8})}</button>`:'<span></span>'}
+  </div>
+  <div style="padding:0 22px 20px">${credit()}</div>
+</div>`;
+}
+function vNotas(){
+  const cats=['Todas',...CATS,'Versículos favoritos'];
+  let body='';
+  if(U.cat==='Versículos favoritos'){
+    const favs=Object.keys(S.fav).filter(k=>S.fav[k]);
+    body=favs.length?favs.map(ref=>{const t=verseText(ref);const m=/^(.+) (\d+):(\d+)$/.exec(ref);
+      return `<button class="card press" data-a="openRef" data-book="${m[1]}" data-ch="${m[2]}" data-verse="${m[3]}" style="text-align:left;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:6px">
+      <span style="font-size:12px;font-weight:600;color:var(--accent-ink)">${ref}</span><span class="serif" style="font-size:16px;line-height:1.5">${esc(t)}</span></button>`}).join(''):empty();
+  }else{
+    const list=U.cat==='Todas'?S.notes:S.notes.filter(n=>n.cat===U.cat);
+    body=list.length?list.map(n=>`<div class="card" style="border-radius:16px;padding:16px 8px 10px 18px;display:flex;gap:6px">
+      <button data-a="editNote" data-v="${n.id}" style="flex:1;min-width:0;text-align:left;border:0;background:transparent;padding:0;display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:12px;font-weight:500;color:var(--accent-ink)">${esc(n.cat)}</span>
+        <span style="font-size:16px;font-weight:600">${esc(n.title)}</span>
+        <span style="font-size:14px;line-height:1.45" class="muted">${esc(snip(n.body,110))}</span>
+        <span class="row" style="flex-wrap:wrap;gap:6px;margin-top:4px;padding-bottom:6px">
+          ${n.verse?`<span style="font-size:12px;padding:4px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent-ink)">${esc(n.verse)}</span>`:''}
+          <span style="font-size:12px" class="muted">${n.tags.map(t=>'#'+esc(t)).join(' ')}</span>
+          <span style="font-size:12px;margin-left:auto" class="muted">${fmtDate(n.date)}</span></span>
+      </button>
+      <button class="icon-btn" style="margin-top:-10px" data-a="favNote" data-v="${n.id}" aria-label="${n.fav?'Remover dos favoritos':'Favoritar anotação'}" aria-pressed="${n.fav}">${ic('star',19,n.fav?{fill:'var(--accent)'}:{})}</button>
+    </div>`).join(''):empty();
+  }
+  function empty(){return `<div style="padding:36px 12px;text-align:center"><p style="margin:0;font-size:16px;font-weight:600">Nada aqui ainda</p><p style="margin:6px 0 0;font-size:14px" class="muted">Escreva sua primeira anotação desta categoria.</p></div>`}
+  return `<div class="pad fade" style="gap:18px;padding-bottom:40px">
+  <div class="between" style="align-items:flex-end"><div><h1>Anotações</h1><p class="sub">Seu diário com Deus</p></div>
+    <button class="btn" style="padding-left:10px" data-a="newNote">${ic('plus',18,{sw:2})}Nova</button></div>
+  <div class="hscroll" style="gap:8px">${cats.map(c=>`<button class="pill${U.cat===c?' on':''}" data-a="cat" data-v="${c}">${c}</button>`).join('')}</div>
+  <div style="display:flex;flex-direction:column;gap:10px">${body}</div>
+</div>`;
+}
+function vEditor(){
+  const d=U.draft, vt=d.verseText||verseText(d.verse);
+  return `<div class="fade" style="display:flex;flex-direction:column;min-height:100%">
+  <div class="between" style="padding:14px 16px 6px 8px">
+    <button data-a="go" data-v="notas" style="height:44px;padding:0 10px 0 4px;border:0;background:transparent;font-size:15px;display:flex;align-items:center;gap:2px">${ic('left',22,{sw:1.8})}Anotações</button>
+    <button class="btn" style="padding:0 18px" data-a="saveNote">Salvar</button>
+  </div>
+  <div style="padding:10px 24px 28px;display:flex;flex-direction:column;gap:16px;flex:1">
+    <span style="font-size:13px" class="muted">${d.id?'Editando anotação':new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})}</span>
+    <input id="dTitle" class="field" value="${esc(d.title)}" placeholder="Título" aria-label="Título da anotação" style="font-size:26px;font-weight:600;letter-spacing:-.02em">
+    ${d.verse?`<div class="row" style="align-self:flex-start;gap:4px;padding:0 4px 0 12px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ink)">
+      ${ic('book',15,{sw:1.8})}<span style="font-size:14px;font-weight:500;margin-left:4px">${esc(d.verse)}</span>
+      <button data-a="rmVerse" aria-label="Remover versículo vinculado" style="width:36px;height:36px;border:0;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center">${ic('x',14,{sw:2})}</button></div>
+      ${vt?`<p class="serif muted" style="margin:-4px 0 0;padding-left:14px;border-left:2px solid var(--line);font-size:15px;line-height:1.55">${esc(vt)}</p>`:''}`:''}
+    <div class="row" style="flex-wrap:wrap;gap:6px">${CATS.map(c=>`<button class="pill sm${d.cat===c?' on':''}" data-a="dCat" data-v="${c}">${c}</button>`).join('')}</div>
+    <textarea id="dBody" class="field serif" placeholder="O que Deus falou com você hoje?" aria-label="Conteúdo da anotação" style="flex:1;min-height:220px;resize:none;font-size:17px;line-height:1.65">${esc(d.body)}</textarea>
+    <label class="row" style="gap:10px;padding-top:14px;border-top:1px solid var(--line)">
+      <span style="font-size:13px;font-weight:500" class="muted">Tags</span>
+      <input id="dTags" class="field" value="${esc(d.tags)}" placeholder="fé, família, oração" style="height:40px;font-size:14px"></label>
+    ${d.id?`<button data-a="delNote" style="align-self:flex-start;height:40px;padding:0 12px 0 8px;border:0;background:transparent;color:var(--danger);font-size:14px;display:flex;align-items:center;gap:6px">${ic('trash',17)}Excluir anotação</button>`:''}
+  </div></div>`;
+}
+function vPerfil(){
+  const st=streak();
+  const stats=[[st+(st===1?' dia':' dias'),'Ofensiva atual'],[S.best+(S.best===1?' dia':' dias'),'Maior ofensiva'],[S.chaptersRead,'Capítulos lidos'],[S.notes.length,'Anotações']];
+  const badges=[['1','Primeira leitura',S.chaptersRead>=1],['7','Primeira semana',S.best>=7],['30','30 dias',S.best>=30],['66','Bíblia inteira',false]];
+  const since=new Date(USER.created||Date.now()).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  return `<div class="pad fade" style="padding-top:32px;gap:24px">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+    <span class="avatar" style="width:84px;height:84px;background:var(--accent-soft);color:var(--accent-ink);font-size:28px">${esc(initials())}</span>
+    <h1 style="margin-top:6px;font-size:22px">${esc(USER.name)}</h1>
+    ${myHandle()?`<p style="margin:0;font-size:15px;font-weight:500;color:var(--accent-ink)">@${esc(myHandle())}</p>`:(socOK()&&SOC.loaded?`<button class="link" style="padding:4px 0" data-a="goHandle">Criar meu @</button>`:'')}
+    <p class="muted" style="margin:0;font-size:14px">${esc(USER.email)} · desde ${since}</p></div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${stats.map(([v,l])=>`<div class="card" style="border-radius:16px;padding:16px"><div style="font-size:24px;font-weight:700;letter-spacing:-.01em">${v}</div><div style="font-size:13px;margin-top:2px" class="muted">${l}</div></div>`).join('')}</div>
+  <section style="display:flex;flex-direction:column;gap:12px"><h2>Conquistas</h2>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${badges.map(([m,l,on])=>`<div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;opacity:${on?1:.45}">
+      <span style="width:52px;height:52px;border-radius:16px;background:${on?'var(--accent-soft)':'var(--surface2)'};color:${on?'var(--accent-ink)':'var(--muted)'};font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center">${m}</span>
+      <span style="font-size:11px;line-height:1.3" class="muted">${l}</span></div>`).join('')}</div></section>
+  <div class="card" style="border-radius:16px;overflow:hidden">
+    <button class="setting" data-a="dark" role="switch" aria-checked="${S.dark}">${ic('moon')}<span style="flex:1">Modo escuro</span><span class="switch${S.dark?' on':''}"></span></button>
+    <div class="setting" style="padding-right:8px">${ic('type')}<span style="flex:1">Tamanho do texto</span>
+      <button data-a="font" data-v="-1" aria-label="Diminuir texto" style="width:40px;height:40px;border:0;background:transparent;font-size:18px">−</button>
+      <span class="muted" style="font-size:14px;width:28px;text-align:center">${S.font}</span>
+      <button data-a="font" data-v="1" aria-label="Aumentar texto" style="width:40px;height:40px;border:0;background:transparent;font-size:18px">+</button></div>
+    ${[...(socOK()?[['Meu @',myHandle()?'@'+myHandle():'Criar','goHandle']]:[]),['Tradução',curTrans().name,'goTrans'],['Lembrete diário','Desligado','soon'],['Quem vê meu progresso','Amigos','soon']].map(([l,v,act],i,a)=>`<button class="setting" data-a="${act}" style="${i===a.length-1?'border-bottom:0':''}"><span style="flex:1">${l}</span><span class="muted" style="font-size:14px">${v}</span><span class="muted" style="display:flex">${ic('right',16,{sw:1.8})}</span></button>`).join('')}
+  </div>
+  <button class="btn ghost" data-a="logout" style="align-self:stretch;justify-content:center;height:48px;color:var(--danger)">Sair da conta</button>
+</div>`;
+}
+
+/* ---------- Entrar / Criar conta ---------- */
+function vAuth(){
+  const a=U.auth, cad=a.mode==='criar';
+  const tab=(k,l)=>`<button type="button" data-a="authMode" data-v="${k}" aria-pressed="${a.mode===k}" style="height:40px;border:0;border-radius:9px;background:${a.mode===k?'var(--surface)':'transparent'};color:${a.mode===k?'var(--text)':'var(--muted)'};font-size:14px;font-weight:${a.mode===k?600:500};box-shadow:${a.mode===k?'0 1px 2px rgba(0,0,0,.06)':'none'};transition:background .2s">${l}</button>`;
+  return `<div class="auth fade">
+  <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-top:8px">
+    <h1 class="wordmark" style="font-size:52px;margin:20px 0 6px" aria-label="lâmpada">lâmpada<i aria-hidden="true"></i></h1>
+    <p class="serif muted" style="margin:0;font-size:16px;line-height:1.5;max-width:300px">“Tua palavra é lâmpada para meus pés e luz para meu caminho.”</p>
+    <span class="muted" style="font-size:12px">Salmos 119:105</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--surface2)">${tab('entrar','Entrar')}${tab('criar','Criar conta')}</div>
+  <form id="authForm" novalidate style="display:flex;flex-direction:column;gap:14px">
+    ${cad?`<div class="f"><label for="aName">Nome</label><input id="aName" class="input" autocomplete="name" value="${esc(a.name)}" placeholder="Como quer ser chamado"></div>`:''}
+    ${cad&&FIREBASE_CONFIG?`<div class="f"><label for="aHandle">Seu @ <span style="font-weight:400">(é por ele que seus amigos te acham)</span></label>
+      <div style="position:relative"><span class="muted" style="position:absolute;left:14px;top:14px;font-size:16px">@</span><input id="aHandle" class="input" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" value="${esc(a.handle)}" placeholder="seu.nome" style="padding-left:32px"></div></div>`:''}
+    <div class="f"><label for="aEmail">E-mail</label><input id="aEmail" class="input" type="email" inputmode="email" autocomplete="email" autocapitalize="off" value="${esc(a.email)}" placeholder="voce@email.com"></div>
+    <div class="f"><label for="aPass">Senha</label>
+      <div style="position:relative"><input id="aPass" class="input" type="${a.show?'text':'password'}" autocomplete="${cad?'new-password':'current-password'}" value="${esc(a.pass)}" placeholder="${cad?'Mínimo de 6 caracteres':'Sua senha'}" style="padding-right:84px">
+      <button type="button" data-a="authShow" style="position:absolute;right:4px;top:5px;height:40px;padding:0 12px;border:0;border-radius:10px;background:transparent;font-size:13px;font-weight:500;color:var(--accent-ink)">${a.show?'Ocultar':'Mostrar'}</button></div></div>
+    ${a.error?`<p role="alert" style="margin:0;font-size:14px;line-height:1.45;color:var(--danger)">${esc(a.error)}</p>`:''}
+    ${a.info?`<p role="status" style="margin:0;font-size:14px;line-height:1.45;color:var(--accent-ink)">${esc(a.info)}</p>`:''}
+    <button type="submit" class="btn press" ${a.busy?'disabled':''} style="height:52px;justify-content:center;font-size:16px;margin-top:4px;opacity:${a.busy?.7:1}">${a.busy?'Aguarde…':cad?'Criar conta':'Entrar'}</button>
+    ${cad?'':`<button type="button" data-a="authReset" class="link" style="align-self:center;padding:10px">Esqueci minha senha</button>`}
+  </form>
+  <p class="muted" style="margin:auto 0 0;font-size:12px;line-height:1.5;text-align:center">${FIREBASE_CONFIG?'Ao continuar, você concorda com os termos de uso do Lâmpada.':'Modo de teste: a conta fica salva só neste navegador.'}</p>
+</div>`;
+}
+function syncAuth(){
+  const g=id=>document.getElementById(id);
+  if(g('aName'))U.auth.name=g('aName').value;
+  if(g('aHandle'))U.auth.handle=g('aHandle').value;
+  if(g('aEmail'))U.auth.email=g('aEmail').value;
+  if(g('aPass'))U.auth.pass=g('aPass').value;
+}
+async function submitAuth(){
+  syncAuth();const a=U.auth, cad=a.mode==='criar';
+  const name=a.name.trim(), email=a.email.trim(), pass=a.pass;
+  a.error='';a.info='';
+  const handle=cleanHandle(a.handle);
+  if(cad&&!name)a.error='Digite seu nome.';
+  else if(cad&&FIREBASE_CONFIG&&handleProblem(handle))a.error='Seu @: '+handleProblem(handle);
+  else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))a.error='Digite um e-mail válido.';
+  else if(cad&&pass.length<6)a.error='A senha precisa ter pelo menos 6 caracteres.';
+  else if(!pass)a.error='Digite sua senha.';
+  if(a.error){render();return}
+  a.busy=true;render();
+  if(cad&&fb&&fb.f){
+    try{if(await handleTaken(handle)){a.busy=false;a.error='Esse @ já está em uso. Tente outro.';render();return}}catch(_){}
+  }
+  try{
+    if(cad){
+      await auth.signUp(name,email,pass);
+      if(fb&&fb.f&&USER){try{await claimHandle(handle);toast('Conta criada · seu @ é @'+handle)}catch(e){toast(e&&e.code==='handle/taken'?'Esse @ foi pego agora. Escolha outro em Perfil → Meu @.':'Não deu para salvar seu @. Tente em Perfil → Meu @.')}}
+    }else await auth.signIn(email,pass);
+  }
+  catch(e){a.busy=false;a.error=AUTH_ERR[e&&e.code]||'Algo deu errado. Tente de novo.';if(!USER)render()}
+}
+
+/* ---------- Menu do versículo ---------- */
+function renderSheet(){
+  const w=document.getElementById('sheetWrap');
+  const key=`${U.book} ${U.chapter}`;
+  const chText=chapterText(U.book,U.chapter);
+  if(U.view!=='leitor'||U.sel==null||!chText){w.className='';w.innerHTML='';return}
+  const ref=`${key}:${U.sel}`, fav=!!S.fav[ref], cur=S.hl[ref];
+  w.className='open';
+  w.innerHTML=`<button class="scrim" data-a="closeSheet" aria-label="Fechar menu"></button>
+  <div class="sheet" role="dialog" aria-label="Opções do versículo">
+    <span class="grab"></span>
+    <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;font-weight:600;color:var(--accent-ink)">${ref}</span>
+      <span class="serif muted" style="font-size:15px;line-height:1.5">${esc(snip(chText[U.sel-1]||'',120))}</span></div>
+    ${U.showColors?`<div class="row" style="gap:14px;padding:4px 2px">${Object.keys(HLN).map(k=>`<button class="swatch${cur===k?' on':''}" style="background:var(--hl-${k})" data-a="hl" data-v="${k}" aria-label="Destacar em ${HLN[k]}" aria-pressed="${cur===k}"></button>`).join('')}
+      <span class="muted" style="font-size:13px;margin-left:auto">${cur?'Toque de novo para remover':''}</span></div>`:''}
+    <div class="actions">
+      <button class="${U.showColors?'on':''}" data-a="colors">${ic('hl',21)}Destacar</button>
+      <button data-a="favRef" data-v="${ref}">${ic('star',21,fav?{fill:'var(--accent)'}:{})}${fav?'Salvo':'Favoritar'}</button>
+      <button data-a="noteVerse">${ic('pen',21)}Anotar</button>
+      <button data-a="shareVerse">${ic('share',21)}Compartilhar</button>
+    </div>
+  </div>`;
+}
+
+/* ---------- Render ---------- */
+const VIEWS={addFriend:vAddFriend,handle:vHandle,inicio:vInicio,biblia:vBiblia,capitulos:vCapitulos,traducoes:vTraducoes,leitor:vLeitor,notas:vNotas,editor:vEditor,comunidade:vComunidade,perfil:vPerfil};
+const TAB={addFriend:'comunidade',handle:'perfil',inicio:'inicio',biblia:'biblia',capitulos:'biblia',traducoes:'biblia',leitor:'biblia',notas:'notas',editor:'notas',comunidade:'comunidade',perfil:'perfil'};
+function render(keepScroll){
+  const dark=S?S.dark:true;
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  document.querySelector('meta[name=theme-color]').content=dark?'#0E0E10':'#FAF8F4';
+  const view=document.getElementById('view'), top=view.scrollTop, nav=document.getElementById('nav');
+  if(!S&&U.booting){
+    view.dataset.screen='boot';nav.style.display='none';renderSheet();
+    view.innerHTML=`<div style="min-height:100%;display:flex;align-items:center;justify-content:center"><span class="wordmark" style="font-size:44px" aria-label="Carregando lâmpada">lâmpada<i aria-hidden="true"></i></span></div>`;
+    return;
+  }
+  if(!S){
+    const again=view.dataset.screen==='auth';
+    view.dataset.screen='auth';view.innerHTML=vAuth();nav.style.display='none';renderSheet();
+    if(again){view.scrollTop=top;view.querySelectorAll('.fade').forEach(e=>e.classList.remove('fade'))}
+    return;
+  }
+  view.dataset.screen='app';nav.style.display='';
+  view.innerHTML=VIEWS[U.view]();
+  if(keepScroll){view.scrollTop=top;view.querySelectorAll('.fade').forEach(e=>e.classList.remove('fade'))}
+  else view.scrollTop=0;
+  const tab=TAB[(U.view==='traducoes'||U.view==='handle')?(U.prevView||TAB[U.view]):U.view]||'inicio';
+  document.getElementById('nav').innerHTML=[['inicio','Início','home'],['biblia','Bíblia','bible'],['notas','Anotações','pen'],['comunidade','Comunidade','users'],['perfil','Perfil','user']]
+    .map(([k,l,i])=>`<button data-a="go" data-v="${k}" ${tab===k?'aria-current="page"':''}>${ic(i,23)}${l}</button>`).join('');
+  renderSheet();
+}
+
+/* ---------- Ações ---------- */
+const A={
+  go:v=>{U.view=v;U.sel=null;U.showColors=false;U.draft=null;render()},
+  continue:()=>S.last?openBook(S.last.book,S.last.chapter,null):openBook('Salmos',23),
+  openRef:(_,el)=>{if(!el.dataset.ch){A.pickBook(_,el);return}openBook(el.dataset.book,+el.dataset.ch,+el.dataset.verse||null)},
+  testament:v=>{U.testament=v;render(true)},
+  sel:v=>{v=+v;U.focus=null;U.sel=U.sel===v?null:v;U.showColors=false;S.last.verse=v;persist();render(true)},
+  closeSheet:()=>{U.sel=null;U.showColors=false;render(true)},
+  colors:()=>{U.showColors=!U.showColors;renderSheet()},
+  hl:k=>{const ref=`${U.book} ${U.chapter}:${U.sel}`;if(S.hl[ref]===k)delete S.hl[ref];else S.hl[ref]=k;persist();render(true)},
+  favRef:ref=>{if(S.fav[ref])delete S.fav[ref];else S.fav[ref]=verseText(ref)||true;persist();toast(S.fav[ref]?'Salvo em Versículos favoritos':'Removido dos favoritos');render(true)},
+  noteVerse:()=>{const ref=`${U.book} ${U.chapter}:${U.sel}`,vt=(chapterText(U.book,U.chapter)||[])[U.sel-1]||'';U.sel=null;U.draft={id:null,title:'',body:'',verse:ref,verseText:vt,cat:'Reflexões',tags:''};U.view='editor';render()},
+  shareVerse:()=>{const t=(chapterText(U.book,U.chapter)||[])[U.sel-1]||'';shareText(`“${t}” — ${U.book} ${U.chapter}:${U.sel} (${curTrans().short})`)},
+  shareVod:()=>shareText(`“${vod().text}” — ${vod().ref} (BLIVRE)`),
+  pickBook:(_,el)=>{U.book=el.dataset.book;U.view='capitulos';U.sel=null;render()},
+  goTrans:()=>{if(U.view!=='traducoes')U.prevView=U.view;U.view='traducoes';U.sel=null;render()},
+  setTrans:id=>{S.trans=id;persist();U.searching=false;toast('Tradução: '+curTrans().name);
+    const back=U.prevView||'biblia';
+    if(back==='leitor')openBook(U.book,U.chapter,null);else{U.view=back;render()}},
+  searchAll:()=>{U.searching=true;refreshBooks();Promise.allSettled(ALL.map(b=>loadBook(b[0]))).then(()=>{U.searching=false;refreshBooks()})},
+  font:v=>{S.font=Math.min(26,Math.max(15,S.font+ +v));persist();render(true)},
+  ch:v=>{const max=(ALL.find(b=>b[0]===U.book)||['',1])[1];U.chapter=Math.min(max,Math.max(1,U.chapter+ +v));U.sel=null;S.last={book:U.book,chapter:U.chapter,verse:1};persist();render()},
+  cat:v=>{U.cat=v;render(true)},
+  newNote:()=>{U.draft={id:null,title:'',body:'',verse:'',cat:'Reflexões',tags:''};U.view='editor';render()},
+  editNote:id=>{const n=S.notes.find(x=>x.id==id);if(!n)return;U.draft={...n,tags:n.tags.join(', ')};U.view='editor';render()},
+  favNote:id=>{const n=S.notes.find(x=>x.id==id);n.fav=!n.fav;persist();render(true)},
+  dCat:v=>{syncDraft();U.draft.cat=v;render(true)},
+  rmVerse:()=>{syncDraft();U.draft.verse='';render(true)},
+  saveNote:()=>{
+    syncDraft();const d=U.draft;
+    if(!d.title.trim()&&!d.body.trim()){A.go('notas');return}
+    const tags=d.tags.split(',').map(s=>s.trim()).filter(Boolean), title=d.title.trim()||'Sem título';
+    if(d.id){const n=S.notes.find(x=>x.id==d.id);Object.assign(n,{title,body:d.body,verse:d.verse,cat:d.cat,tags})}
+    else S.notes.unshift({id:Date.now(),title,body:d.body,verse:d.verse,cat:d.cat,tags,date:Date.now(),fav:false});
+    persist();U.cat='Todas';toast('Anotação salva');A.go('notas');
+  },
+  delNote:()=>{if(!confirm('Excluir esta anotação? Não dá para desfazer.'))return;S.notes=S.notes.filter(n=>n.id!=U.draft.id);persist();toast('Anotação excluída');A.go('notas')},
+  amen:id=>{S.amen[id]=!S.amen[id];persist();render(true)},
+  dark:()=>{S.dark=!S.dark;persist();render(true)},
+  invite:()=>{if(socOK()&&!myHandle()){A.goHandle();return}
+    shareText(myHandle()?`Me adiciona no lâmpada.! Meu @ é @${myHandle()} ${inviteLink()}`:'Vem ler a Bíblia comigo no lâmpada.! '+inviteLink())},
+  goAdd:()=>{U.prevView=U.view;U.find={q:''};U.view='addFriend';render();setTimeout(()=>{const i=document.getElementById('fq');if(i)i.focus()},50)},
+  goHandle:()=>{if(U.view!=='handle')U.prevView=U.view;U.handleDraft=null;U.handleErr='';U.view='handle';render()},
+  findFriend:async()=>{
+    const i=document.getElementById('fq');const q=cleanHandle(i?i.value:(U.find&&U.find.q));
+    U.find={q,busy:false};
+    if(!socOK()){U.find.error='A comunidade ainda está carregando. Tente de novo em instantes.';render();return}
+    const p=handleProblem(q);if(p){U.find.error=p==='Escolha um @.'?'Digite o @ do seu amigo.':p;render();return}
+    U.find.busy=true;render();
+    try{
+      const u=await F().getDoc(F().doc(fb.db,'usernames',q));
+      if(!u.exists()){U.find={q,error:`Ninguém usa o @${q} ainda. Confira se digitou certo.`};render();return}
+      const uid=u.data().uid;
+      if(uid===USER.uid){U.find={q,error:'Esse @ é o seu.'};render();return}
+      const pr=await F().getDoc(pdoc(uid));const d=pr.exists()?pr.data():{};
+      U.find={q,result:{uid,name:d.name||q,handle:q}};render();
+    }catch(e){socErr(e);U.find={q,error:'Não foi possível buscar agora. Verifique a internet.'};render()}
+  },
+  sendReq:async()=>{
+    const r=U.find&&U.find.result;if(!r)return;
+    if(!myHandle()){toast('Crie seu @ antes de enviar pedidos');A.goHandle();return}
+    const back=pendingIn().find(x=>x.from===r.uid);if(back){A.acceptReq(back.id);return}
+    U.find.busy=true;render();
+    try{
+      await F().setDoc(F().doc(fb.db,'friendRequests',`${USER.uid}_${r.uid}`),{from:USER.uid,to:r.uid,fromName:USER.name,fromHandle:myHandle(),toName:r.name,toHandle:r.handle,status:'pending',createdAt:F().serverTimestamp()});
+      toast('Pedido enviado para @'+r.handle);
+    }catch(e){socErr(e);toast('Não foi possível enviar o pedido.')}
+    U.find.busy=false;render();
+  },
+  acceptFrom:uid=>{const r=pendingIn().find(x=>x.from===uid);if(r)A.acceptReq(r.id)},
+  acceptReq:async id=>{try{await F().updateDoc(F().doc(fb.db,'friendRequests',id),{status:'accepted',acceptedAt:F().serverTimestamp()});toast('Agora vocês são amigos')}catch(e){socErr(e);toast('Não foi possível aceitar agora.')}},
+  declineReq:async id=>{try{await F().deleteDoc(F().doc(fb.db,'friendRequests',id))}catch(e){socErr(e)}},
+  cancelReq:async id=>{try{await F().deleteDoc(F().doc(fb.db,'friendRequests',id));toast('Pedido cancelado')}catch(e){socErr(e)}},
+  removeFriend:async uid=>{
+    const f=friends().find(x=>x.uid===uid);if(!confirm(`Remover ${f?f.name:'esta pessoa'} dos seus amigos?`))return;
+    const ids=[...SOC.reqIn,...SOC.reqOut].filter(r=>(r.from===uid||r.to===uid)).map(r=>r.id);
+    try{await Promise.all(ids.map(id=>F().deleteDoc(F().doc(fb.db,'friendRequests',id))));toast('Amigo removido')}catch(e){socErr(e)}
+  },
+  soon:()=>toast('Em breve'),
+  logout:()=>{if(confirm('Sair da sua conta neste aparelho?'))auth.signOut()},
+  authMode:v=>{syncAuth();U.auth.mode=v;U.auth.error='';U.auth.info='';render()},
+  authShow:()=>{syncAuth();U.auth.show=!U.auth.show;render();const p=document.getElementById('aPass');if(p){p.focus();p.setSelectionRange(p.value.length,p.value.length)}},
+  authReset:async()=>{
+    syncAuth();const a=U.auth;a.error='';a.info='';
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email.trim())){a.error='Digite seu e-mail acima para recuperar a senha.';render();return}
+    try{await auth.reset(a.email.trim());a.info='Enviamos um e-mail com o link para criar uma nova senha.'}
+    catch(e){a.error=AUTH_ERR[e&&e.code]||'Não foi possível enviar o e-mail agora.'}
+    render();
+  }
+};
+function syncDraft(){
+  if(!U.draft)return;
+  const g=id=>document.getElementById(id);
+  if(g('dTitle'))U.draft.title=g('dTitle').value;
+  if(g('dBody'))U.draft.body=g('dBody').value;
+  if(g('dTags'))U.draft.tags=g('dTags').value;
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el||el.disabled)return;
+  const fn=A[el.dataset.a];if(fn)fn(el.dataset.v,el);
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id==='authForm'){e.preventDefault();if(!U.auth.busy)submitAuth()}
+  if(e.target.id==='findForm'){e.preventDefault();A.findFriend()}
+  if(e.target.id==='handleForm'){e.preventDefault();saveHandle()}
+});
+async function saveHandle(){
+  const i=document.getElementById('hq');const h=cleanHandle(i?i.value:'');U.handleDraft=h;
+  const p=handleProblem(h);if(p){U.handleErr=p;render(true);return}
+  if(!socOK()){U.handleErr='Sem conexão com o Firebase agora. Tente de novo.';render(true);return}
+  if(h===myHandle()){A.go(U.prevView||'perfil');return}
+  U.handleBusy=true;U.handleErr='';render(true);
+  try{await claimHandle(h);U.handleBusy=false;toast('Seu @ agora é @'+h);A.go(U.prevView||'perfil')}
+  catch(e){U.handleBusy=false;U.handleErr=e&&e.code==='handle/taken'?'Esse @ já está em uso. Tente outro.':'Não foi possível salvar. Verifique a internet.';if(!(e&&e.code))socErr(e);render(true)}
+}
+function refreshBooks(){
+  const b=document.getElementById('books');if(!b)return;
+  b.innerHTML=bookList();
+  const sw=document.getElementById('segWrap');if(sw)sw.style.display=U.query.trim()?'none':'grid';
+}
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){U.query=e.target.value;refreshBooks()}
+  if(e.target.id==='fq'){U.find=Object.assign(U.find||{},{q:e.target.value})}
+  if(e.target.id==='hq'){U.handleDraft=e.target.value;const h=cleanHandle(e.target.value),p=handleProblem(h),el=document.getElementById('hHint');U.handleErr='';
+    if(el)el.innerHTML=p?`<span style="color:var(--danger)">${esc(p)}</span>`:`Vai ficar assim: <strong style="color:var(--text)">@${esc(h)}</strong>`}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&U.sel!=null)A.closeSheet()});
+
+/* Virou o dia com o app aberto: atualiza o versículo do dia e a semana da ofensiva. */
+let shownDay=dayNumber();
+function checkNewDay(){const d=dayNumber();if(d!==shownDay){shownDay=d;if(S&&U.view==='inicio')render(true)}}
+setInterval(checkNewDay,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNewDay()});
+const amigoParam=new URLSearchParams(location.search).get('amigo');
+if(amigoParam){U.pendingAdd=cleanHandle(amigoParam);history.replaceState(null,'',location.pathname)}
+auth.init();
+</script>
+</body>
+</html>

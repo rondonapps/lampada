@@ -3,62 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F7F6F2">
+<meta name="theme-color" content="#0E0E10">
 <title>lâmpada.</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231C1D19'/%3E%3Crect x='20' y='12' width='9.5' height='39' rx='2.5' fill='%23fff'/%3E%3Ccircle cx='39.5' cy='46.5' r='5.2' fill='%23F2A93B'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="lâmpada">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F7F6F2;--surface:#FFFFFF;--surface2:#EFEDE6;--text:#1C1D19;--muted:#64655C;--line:#E4E2DA;
-  --accent:#55643A;--accent-text:#FFFFFF;--accent-soft:#E6EBDA;--accent-ink:#3E4A28;--on-accent:rgba(255,255,255,.16);
-  --flame:#C2621B;--flame-soft:#F8E8DA;--danger:#A33A2F;--scrim:rgba(20,21,16,.28);--toast-bg:#1C1D19;--toast-fg:#F7F6F2;
-  --hl-amarelo:#F5E6AE;--hl-verde:#DCE8C6;--hl-azul:#D4E2EF;--hl-rosa:#F1D7D3;--track:#CFCDC4;
-  --a0:#DCE6EA;--a1:#F1E4CF;--a2:#E7DDEE;--a3:#DCE8D6;--a4:#F1DCD8;
-  --serif:Literata,Georgia,serif;--sans:Inter,system-ui,-apple-system,sans-serif;
+  /* Estilo Noite · versão clara */
+  --bg:#FAF8F4;--surface:#FFFFFF;--surface2:#F1EEE8;--text:#111111;--muted:#6B6760;--line:#E9E5DE;
+  --accent:#F07F1E;--accent2:#FF6A3D;--accent-text:#111111;--accent-soft:#FDEBD9;--accent-ink:#B4560B;--on-accent:rgba(0,0,0,.08);
+  --flame:#F07F1E;--flame-soft:#FDEBD9;--danger:#C2412F;--scrim:rgba(17,17,17,.35);--toast-bg:#111111;--toast-fg:#FAF8F4;
+  --glow:rgba(240,127,30,.14);
+  --hl-amarelo:#FBE7A8;--hl-verde:#D7EDCF;--hl-azul:#D3E4F5;--hl-rosa:#F7D6D8;--track:#D6D1C8;
+  --a0:#DCE6EA;--a1:#F6E2CC;--a2:#E7DDEE;--a3:#DCE8D6;--a4:#F1DCD8;
+  --serif:Literata,Georgia,serif;--sans:Inter,system-ui,-apple-system,sans-serif;--display:Montserrat,Inter,system-ui,sans-serif;
 }
 [data-theme="dark"]{
-  --bg:#121310;--surface:#1A1C17;--surface2:#24271F;--text:#ECEBE3;--muted:#A5A699;--line:#2D3027;
-  --accent:#A9BA80;--accent-text:#151711;--accent-soft:#272D1E;--accent-ink:#C4D29E;--on-accent:rgba(0,0,0,.12);
-  --flame:#F0A060;--flame-soft:#3A2817;--danger:#F09A8E;--scrim:rgba(0,0,0,.55);--toast-bg:#ECEBE3;--toast-fg:#121310;
-  --hl-amarelo:#4C4325;--hl-verde:#37442A;--hl-azul:#283B4B;--hl-rosa:#4B3230;--track:#2D3027;
-  --a0:#2E3A3F;--a1:#3D3326;--a2:#33293B;--a3:#2B3A2C;--a4:#3B2D2D;
+  /* Estilo Noite · padrão */
+  --bg:#0E0E10;--surface:#18181B;--surface2:#222226;--text:#F5F3EF;--muted:#928E87;--line:#27272B;
+  --accent:#FF9A3C;--accent2:#FF6A3D;--accent-text:#111111;--accent-soft:#2A1E13;--accent-ink:#FFB066;--on-accent:rgba(0,0,0,.12);
+  --flame:#FF9A3C;--flame-soft:#2A1E13;--danger:#FF8A7A;--scrim:rgba(0,0,0,.6);--toast-bg:#F5F3EF;--toast-fg:#0E0E10;
+  --glow:rgba(255,154,60,.20);
+  --hl-amarelo:#4A3B14;--hl-verde:#213620;--hl-azul:#1B2D44;--hl-rosa:#45212A;--track:#2E2E33;
+  --a0:#24343C;--a1:#3D2E1E;--a2:#33283F;--a3:#223626;--a4:#3D2629;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#app{position:relative;max-width:480px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+#app{position:relative;max-width:480px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);isolation:isolate}
+#app::before{content:"";position:absolute;left:-90px;top:-140px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 65%);pointer-events:none;z-index:-1}
 @media(min-width:520px){#app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 #view{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .pad{padding:28px 22px 36px;display:flex;flex-direction:column;gap:22px}
-h1{margin:0;font-size:28px;font-weight:600;letter-spacing:-.02em}
-h2{margin:0;font-size:17px;font-weight:600}
+h1{margin:0;font-family:var(--display);font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+h2{margin:0;font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:-.01em}
 .muted{color:var(--muted)}
 .sub{margin:4px 0 0;font-size:14px;color:var(--muted)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:18px}
-.eyebrow{margin:0;font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--accent-ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px}
+.eyebrow{margin:0;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);flex-shrink:0}
 .row{display:flex;align-items:center}
 .between{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.link{border:0;background:transparent;padding:10px 0 10px 10px;font-size:14px;font-weight:500;color:var(--accent-ink)}
+.link{border:0;background:transparent;padding:10px 0 10px 10px;font-size:14px;font-weight:600;color:var(--accent-ink)}
 .icon-btn{width:44px;height:44px;border:0;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;border-radius:12px;flex-shrink:0}
-.btn{height:40px;padding:0 14px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-text);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
-.btn.ghost{background:var(--surface);color:var(--text);border:1px solid var(--line);font-weight:500}
-.btn.soft{background:var(--accent-soft);color:var(--accent-ink);font-weight:500}
+.btn{height:42px;padding:0 18px;border:0;border-radius:21px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-text);font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:6px;transition:transform .12s,filter .15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--surface);color:var(--text);border:1px solid var(--line);font-weight:600}
+.btn.soft{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
 .hscroll{display:flex;gap:12px;overflow-x:auto;margin:0 -22px;padding:0 22px 4px;scrollbar-width:none}
 .hscroll::-webkit-scrollbar{display:none}
-.pill{flex-shrink:0;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:transparent;font-size:14px;font-weight:500;white-space:nowrap;transition:background .2s,color .2s}
-.pill.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.pill{flex-shrink:0;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:500;white-space:nowrap;transition:background .2s,color .2s}
+.pill.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-weight:700}
 .pill.sm{height:32px;padding:0 12px;font-size:13px}
 .serif{font-family:var(--serif)}
 .press{transition:transform .12s}
 .press:active{transform:scale(.98)}
 .bar{height:6px;border-radius:3px;background:var(--surface2);overflow:hidden}
-.bar>span{display:block;height:100%;background:var(--accent);border-radius:3px}
+.bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px}
 .avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;flex-shrink:0}
 .list-btn{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 2px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left}
 .verse{display:block;width:100%;text-align:left;border:0;border-radius:8px;padding:6px 8px;background:transparent;font-family:var(--serif);line-height:1.7;transition:background .25s,box-shadow .2s}
@@ -68,7 +75,8 @@ h2{margin:0;font-size:17px;font-weight:600}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}}
 nav{flex-shrink:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
 nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:500}
-nav button[aria-current="page"]{color:var(--accent-ink);font-weight:600}
+nav button[aria-current="page"]{color:var(--accent);font-weight:700}
+nav button[aria-current="page"] svg{filter:drop-shadow(0 0 8px var(--glow))}
 #sheetWrap{position:absolute;inset:0;z-index:5;display:none}
 #sheetWrap.open{display:block}
 .scrim{position:absolute;inset:0;border:0;background:var(--scrim);cursor:default;animation:fadeIn .2s both}
@@ -220,7 +228,7 @@ const store={
   save(uid,data){LS.set('lampada:data:'+uid,data)}
 };
 const prefersDark=()=>!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
-const fresh=()=>({trans:'blivre',dark:prefersDark(),font:19,last:null,readDays:[],best:0,chaptersRead:0,hl:{},fav:{},notes:[],amen:{}});
+const fresh=()=>({themeV:2,trans:'blivre',dark:true,font:19,last:null,readDays:[],best:0,chaptersRead:0,hl:{},fav:{},notes:[],amen:{}});
 
 let S=null, USER=null;
 const U={view:'inicio',book:'Salmos',chapter:23,testament:'AT',query:'',sel:null,showColors:false,cat:'Todas',draft:null,
@@ -231,6 +239,7 @@ function startSession(user){
   if(USER&&S&&USER.uid===user.uid){Object.assign(USER,user);LS.set('lampada:lastUser',USER);U.auth.busy=false;publishProfile();render(true);return}
   if(USER&&USER.uid!==user.uid)socialStop();
   USER=user;S=Object.assign(fresh(),store.load(user.uid)||{});
+  if(S.themeV!==2){S.themeV=2;S.dark=true;persist()}
   U.view='inicio';U.sel=null;U.draft=null;U.cat='Todas';
   U.auth={mode:'entrar',name:'',handle:'',email:'',pass:'',show:false,error:'',info:'',busy:false};
   render();
@@ -560,45 +569,48 @@ function homeFriends(){
 function vInicio(){
   const h=new Date().getHours();
   const greet=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
-  let date=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});date=date[0].toUpperCase()+date.slice(1);
   const wd=(new Date().getDay()+6)%7, set=new Set(S.readDays);
+  let doneWeek=0;
   const week=['S','T','Q','Q','S','S','D'].map((l,i)=>{
     const d=new Date();d.setDate(d.getDate()-wd+i);
-    const done=set.has(todayKey(d)), today=i===wd;
-    const border=done?'0':today?'1.5px dashed var(--accent)':'1.5px solid var(--line)';
+    const done=set.has(todayKey(d)), today=i===wd;if(done)doneWeek++;
+    const box=done?'background:var(--accent);box-shadow:0 0 14px var(--glow);border:0'
+      :today?'background:transparent;border:1.5px dashed var(--accent)':'background:var(--surface2);border:1px solid var(--line)';
     return `<div style="display:flex;flex-direction:column;align-items:center;gap:8px">
-      <span style="font-size:12px;font-weight:${today?700:500};color:${today?'var(--text)':'var(--muted)'}">${l}</span>
-      <span style="width:32px;height:32px;border-radius:50%;border:${border};background:${done?'var(--accent)':'transparent'};color:var(--accent-text);display:flex;align-items:center;justify-content:center">${done?ic('check',16,{sw:2.4}):''}</span></div>`}).join('');
+      <span style="font-size:12px;font-weight:${today?700:600};color:${today?'var(--text)':'var(--muted)'}">${l}</span>
+      <span style="width:32px;height:32px;border-radius:10px;${box};color:var(--accent-text);display:flex;align-items:center;justify-content:center">${done?ic('check',15,{sw:3}):''}</span></div>`}).join('');
   const st=streak(), vodFav=!!S.fav[vod().ref], isNew=!S.readDays.length&&!S.notes.length;
-  return `<div class="pad fade">
-  <div class="between" style="align-items:flex-start">
-    <div><p style="margin:0;font-size:13px" class="muted">${date}</p><h1 style="margin-top:4px">${greet}, ${esc(firstName())}</h1></div>
-    <button data-a="go" data-v="perfil" aria-label="Abrir perfil" class="avatar" style="width:44px;height:44px;border:0;background:var(--accent-soft);color:var(--accent-ink);font-size:15px">${esc(initials())}</button>
+  const headline=readToday()?['Leitura de hoje feita.','Continue assim.']:isNew?['Que bom ter você aqui.','Comece sem pressa.']:['Um capítulo hoje.','Sem pressa.'];
+  return `<div class="pad fade" style="gap:18px;padding-top:20px">
+  <div class="between">
+    <span class="wordmark" style="font-size:24px" aria-label="lâmpada">lâmpada<i aria-hidden="true"></i></span>
+    <div class="row" style="gap:8px">
+      <span title="Dias seguidos de leitura" style="display:flex;align-items:center;gap:5px;height:36px;padding:0 12px;border-radius:18px;background:var(--surface);border:1px solid var(--line);font-weight:800;font-size:15px;color:var(--flame)">${ic('flame',17,{fill:'currentColor'})}${st}</span>
+    </div>
   </div>
-  <p style="margin:-10px 0 0;font-size:15px;line-height:1.5" class="muted">${isNew?'Que bom ter você aqui. Comece com um capítulo, sem pressa.':'Um capítulo por dia já é caminho. Comece com calma, sem pressa.'}</p>
-  <div class="card" style="padding:22px">
-    <p class="eyebrow" style="margin-bottom:12px">Versículo do dia</p>
-    <p class="serif" style="margin:0;font-size:21px;line-height:1.45">${vod().text}</p>
-    <div class="between" style="margin-top:14px">
-      <span style="font-size:13px" class="muted">${vod().ref}</span>
+  <div style="margin-top:4px">
+    <p class="muted" style="margin:0;font-size:15px">${greet}, ${esc(firstName())}</p>
+    <h1 style="margin-top:4px;font-size:30px">${headline[0]}<br><span style="color:var(--accent)">${headline[1]}</span></h1>
+  </div>
+  <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:14px">
+    <p class="eyebrow"><span class="dot"></span>Versículo do dia</p>
+    <p class="serif" style="margin:0;font-size:21px;line-height:1.45">${esc(vod().text)}</p>
+    <div class="between">
+      <span style="font-size:13px;font-weight:600;color:var(--accent-ink)">${vod().ref}</span>
       <div class="row" style="margin-right:-10px">
-        <button class="icon-btn" data-a="favRef" data-v="${vod().ref}" aria-label="Favoritar versículo do dia" aria-pressed="${vodFav}">${ic('star',20,vodFav?{fill:'var(--accent)'}:{})}</button>
+        <button class="icon-btn" data-a="favRef" data-v="${vod().ref}" aria-label="Favoritar versículo do dia" aria-pressed="${vodFav}">${ic('star',20,vodFav?{fill:'var(--accent)',stroke:'var(--accent)'}:{})}</button>
         <button class="icon-btn" data-a="shareVod" aria-label="Compartilhar versículo do dia">${ic('share')}</button>
       </div>
     </div>
   </div>
-  <button class="press" data-a="continue" style="display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;border:0;background:var(--accent);color:var(--accent-text);text-align:left">
-    <span style="width:42px;height:42px;border-radius:12px;background:var(--on-accent);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic('book',22)}</span>
-    <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">${S.last?'Continuar leitura':'Começar a leitura'}</span><span style="font-size:13px;opacity:.85">${S.last?`${esc(S.last.book)} ${S.last.chapter} · versículo ${S.last.verse}`:'Sugestão: Salmos 23'}</span></span>
-    ${ic('right',20,{sw:1.8})}
+  <button class="press" data-a="continue" style="display:flex;align-items:center;gap:14px;padding:18px;border-radius:24px;border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-text);text-align:left;box-shadow:0 10px 30px var(--glow)">
+    <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:17px;font-weight:800">${S.last?'Continuar leitura':'Começar a leitura'}</span><span style="font-size:13px;opacity:.75;font-weight:500">${S.last?`${esc(S.last.book)} ${S.last.chapter} · versículo ${S.last.verse}`:'Sugestão: Salmos 23'}</span></span>
+    <span style="width:46px;height:46px;border-radius:50%;background:#111;color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic('right',22,{sw:2.4})}</span>
   </button>
-  <div class="card" style="padding:20px">
-    <div class="row" style="gap:14px">
-      <span style="width:46px;height:46px;border-radius:50%;background:var(--flame-soft);color:var(--flame);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic('flame',24,{fill:'currentColor'})}</span>
-      <div><div style="font-size:22px;font-weight:700;letter-spacing:-.01em">${st?`${st} ${st===1?'dia seguido':'dias seguidos'}`:'Sua ofensiva'}</div>
-      <div style="font-size:13px;margin-top:2px" class="muted">${readToday()?'Você já leu hoje. Que bom!':st?'Leia hoje para manter a sequência.':'Leia um capítulo hoje para começar.'}</div></div>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:18px">${week}</div>
+  <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:14px">
+    <div class="between"><span style="font-size:16px;font-weight:700">Sua semana</span><span class="muted" style="font-size:13px">${doneWeek} de 7 dias</span></div>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">${week}</div>
+    <p class="muted" style="margin:0;font-size:13px">${readToday()?`Você já leu hoje · ${st} ${st===1?'dia seguido':'dias seguidos'}`:st?`Leia hoje para manter seus ${st} ${st===1?'dia':'dias'} de ofensiva.`:'Leia um capítulo hoje para começar sua ofensiva.'}</p>
   </div>
   <section style="display:flex;flex-direction:column;gap:12px">
     <div class="between"><h2>Últimas anotações</h2>${S.notes.length?'<button class="link" data-a="go" data-v="notas">Ver todas</button>':''}</div>
@@ -890,9 +902,9 @@ function renderSheet(){
 const VIEWS={addFriend:vAddFriend,handle:vHandle,inicio:vInicio,biblia:vBiblia,capitulos:vCapitulos,traducoes:vTraducoes,leitor:vLeitor,notas:vNotas,editor:vEditor,comunidade:vComunidade,perfil:vPerfil};
 const TAB={addFriend:'comunidade',handle:'perfil',inicio:'inicio',biblia:'biblia',capitulos:'biblia',traducoes:'biblia',leitor:'biblia',notas:'notas',editor:'notas',comunidade:'comunidade',perfil:'perfil'};
 function render(keepScroll){
-  const dark=S?S.dark:prefersDark();
+  const dark=S?S.dark:true;
   document.documentElement.dataset.theme=dark?'dark':'light';
-  document.querySelector('meta[name=theme-color]').content=dark?'#121310':'#F7F6F2';
+  document.querySelector('meta[name=theme-color]').content=dark?'#0E0E10':'#FAF8F4';
   const view=document.getElementById('view'), top=view.scrollTop, nav=document.getElementById('nav');
   if(!S&&U.booting){
     view.dataset.screen='boot';nav.style.display='none';renderSheet();
