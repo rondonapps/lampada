@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F6F2">
+<title>lâmpada.</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231C1D19'/%3E%3Crect x='20' y='12' width='9.5' height='39' rx='2.5' fill='%23fff'/%3E%3Ccircle cx='39.5' cy='46.5' r='5.2' fill='%23F2A93B'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="lâmpada">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F6F2;--surface:#FFFFFF;--surface2:#EFEDE6;--text:#1C1D19;--muted:#64655C;--line:#E4E2DA;
+  --accent:#55643A;--accent-text:#FFFFFF;--accent-soft:#E6EBDA;--accent-ink:#3E4A28;--on-accent:rgba(255,255,255,.16);
+  --flame:#C2621B;--flame-soft:#F8E8DA;--danger:#A33A2F;--scrim:rgba(20,21,16,.28);--toast-bg:#1C1D19;--toast-fg:#F7F6F2;
+  --hl-amarelo:#F5E6AE;--hl-verde:#DCE8C6;--hl-azul:#D4E2EF;--hl-rosa:#F1D7D3;--track:#CFCDC4;
+  --a0:#DCE6EA;--a1:#F1E4CF;--a2:#E7DDEE;--a3:#DCE8D6;--a4:#F1DCD8;
+  --serif:Literata,Georgia,serif;--sans:Inter,system-ui,-apple-system,sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#121310;--surface:#1A1C17;--surface2:#24271F;--text:#ECEBE3;--muted:#A5A699;--line:#2D3027;
+  --accent:#A9BA80;--accent-text:#151711;--accent-soft:#272D1E;--accent-ink:#C4D29E;--on-accent:rgba(0,0,0,.12);
+  --flame:#F0A060;--flame-soft:#3A2817;--danger:#F09A8E;--scrim:rgba(0,0,0,.55);--toast-bg:#ECEBE3;--toast-fg:#121310;
+  --hl-amarelo:#4C4325;--hl-verde:#37442A;--hl-azul:#283B4B;--hl-rosa:#4B3230;--track:#2D3027;
+  --a0:#2E3A3F;--a1:#3D3326;--a2:#33293B;--a3:#2B3A2C;--a4:#3B2D2D;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#app{position:relative;max-width:480px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+@media(min-width:520px){#app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+#view{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pad{padding:28px 22px 36px;display:flex;flex-direction:column;gap:22px}
+h1{margin:0;font-size:28px;font-weight:600;letter-spacing:-.02em}
+h2{margin:0;font-size:17px;font-weight:600}
+.muted{color:var(--muted)}
+.sub{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.eyebrow{margin:0;font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--accent-ink)}
+.row{display:flex;align-items:center}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.link{border:0;background:transparent;padding:10px 0 10px 10px;font-size:14px;font-weight:500;color:var(--accent-ink)}
+.icon-btn{width:44px;height:44px;border:0;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;border-radius:12px;flex-shrink:0}
+.btn{height:40px;padding:0 14px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-text);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.btn.ghost{background:var(--surface);color:var(--text);border:1px solid var(--line);font-weight:500}
+.btn.soft{background:var(--accent-soft);color:var(--accent-ink);font-weight:500}
+.hscroll{display:flex;gap:12px;overflow-x:auto;margin:0 -22px;padding:0 22px 4px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.pill{flex-shrink:0;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:transparent;font-size:14px;font-weight:500;white-space:nowrap;transition:background .2s,color .2s}
+.pill.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.pill.sm{height:32px;padding:0 12px;font-size:13px}
+.serif{font-family:var(--serif)}
+.press{transition:transform .12s}
+.press:active{transform:scale(.98)}
+.bar{height:6px;border-radius:3px;background:var(--surface2);overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--accent);border-radius:3px}
+.avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;flex-shrink:0}
+.list-btn{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 2px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left}
+.verse{display:block;width:100%;text-align:left;border:0;border-radius:8px;padding:6px 8px;background:transparent;font-family:var(--serif);line-height:1.7;transition:background .25s,box-shadow .2s}
+.verse sup{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--accent-ink);margin-right:6px;vertical-align:.5em}
+.verse.sel{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.fade{animation:fade .28s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+nav{flex-shrink:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:500}
+nav button[aria-current="page"]{color:var(--accent-ink);font-weight:600}
+#sheetWrap{position:absolute;inset:0;z-index:5;display:none}
+#sheetWrap.open{display:block}
+.scrim{position:absolute;inset:0;border:0;background:var(--scrim);cursor:default;animation:fadeIn .2s both}
+.sheet{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-radius:24px;padding:10px 18px 18px;box-shadow:0 12px 40px rgba(0,0,0,.16);display:flex;flex-direction:column;gap:14px;animation:up .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+@keyframes fadeIn{from{opacity:0}}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line);align-self:center}
+.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.actions button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0 10px;border:0;border-radius:14px;background:var(--surface2);font-size:12px;font-weight:500}
+.actions button.on{background:var(--accent-soft)}
+.swatch{width:34px;height:34px;border-radius:50%;border:0;box-shadow:inset 0 0 0 1px rgba(127,127,127,.15);transition:box-shadow .15s}
+.swatch.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+#toast{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:8;max-width:320px;width:max-content;padding:11px 16px;border-radius:14px;background:var(--toast-bg);color:var(--toast-fg);font-size:14px;font-weight:500;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:translate(-50%,6px)}
+.switch{width:44px;height:26px;border-radius:13px;background:var(--track);position:relative;transition:background .2s;flex-shrink:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch.on{background:var(--accent)}
+.switch.on::after{transform:translateX(18px)}
+.setting{width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border:0;border-bottom:1px solid var(--line);background:transparent;font-size:15px;text-align:left}
+.field{border:0;outline:0;background:transparent;padding:0;width:100%}
+.field:focus-visible{outline:none}
+label:has(#q):focus-within{box-shadow:0 0 0 2px var(--accent)}
+.wordmark{font-family:Montserrat,var(--sans);font-weight:700;letter-spacing:-.04em;color:var(--text);display:inline-flex;align-items:baseline;line-height:1;margin:0}
+.wordmark i{display:inline-block;width:.2em;height:.2em;border-radius:50%;background:#F2A93B;margin-left:.06em;box-shadow:0 0 .28em .06em rgba(242,169,59,.55)}
+.auth{min-height:100%;padding:44px 24px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:28px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label{font-size:13px;font-weight:500;color:var(--muted)}
+.input{width:100%;height:50px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-size:16px;outline:0;transition:border-color .15s,box-shadow .15s}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.input::placeholder{color:var(--muted);opacity:.8}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <main id="view" aria-live="polite"></main>
+  <div id="sheetWrap"></div>
+  <div id="toast" role="status"></div>
+  <nav aria-label="Navegação principal" id="nav"></nav>
+</div>
+
+<script>
+/* =========================================================
+   Lâmpada — protótipo em HTML único
+   Dados salvos no navegador (localStorage).
+   Para usar Firebase depois, troque as funções de "store".
+   ========================================================= */
+
+const AT=[['Gênesis',50],['Êxodo',40],['Levítico',27],['Números',36],['Deuteronômio',34],['Josué',24],['Juízes',21],['Rute',4],['1 Samuel',31],['2 Samuel',24],['1 Reis',22],['2 Reis',25],['1 Crônicas',29],['2 Crônicas',36],['Esdras',10],['Neemias',13],['Ester',10],['Jó',42],['Salmos',150],['Provérbios',31],['Eclesiastes',12],['Cantares',8],['Isaías',66],['Jeremias',52],['Lamentações',5],['Ezequiel',48],['Daniel',12],['Oseias',14],['Joel',3],['Amós',9],['Obadias',1],['Jonas',4],['Miqueias',7],['Naum',3],['Habacuque',3],['Sofonias',3],['Ageu',2],['Zacarias',14],['Malaquias',4]];
+const NT=[['Mateus',28],['Marcos',16],['Lucas',24],['João',21],['Atos',28],['Romanos',16],['1 Coríntios',16],['2 Coríntios',13],['Gálatas',6],['Efésios',6],['Filipenses',4],['Colossenses',4],['1 Tessalonicenses',5],['2 Tessalonicenses',3],['1 Timóteo',6],['2 Timóteo',4],['Tito',3],['Filemom',1],['Hebreus',13],['Tiago',5],['1 Pedro',5],['2 Pedro',3],['1 João',5],['2 João',1],['3 João',1],['Judas',1],['Apocalipse',22]];
+const ALL=[...AT,...NT];
+
+/* Texto de exemplo. No app real, o texto vem de uma API com tradução licenciada. */
+const TEXTS={
+  'Salmos 23':[
+    'O Senhor é o meu pastor; nada me faltará.',
+    'Deitar-me faz em verdes pastos, guia-me mansamente a águas tranquilas.',
+    'Refrigera a minha alma; guia-me pelas veredas da justiça, por amor do seu nome.',
+    'Ainda que eu andasse pelo vale da sombra da morte, não temeria mal algum, porque tu estás comigo; a tua vara e o teu cajado me consolam.',
+    'Preparas uma mesa perante mim na presença dos meus inimigos, unges a minha cabeça com óleo, o meu cálice transborda.',
+    'Certamente que a bondade e a misericórdia me seguirão todos os dias da minha vida; e habitarei na Casa do Senhor por longos dias.'
+  ]
+};
+const VOD={ref:'Salmos 119:105',text:'Lâmpada para os meus pés é tua palavra e luz, para o meu caminho.'};
+const CATS=['Reflexões','Orações','Estudos bíblicos','Aprendizados','Gratidão'];
+const HLN={amarelo:'Amarelo',verde:'Verde',azul:'Azul',rosa:'Rosa'};
+
+const I={
+  home:'<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>',
+  bible:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M11 6.5v4M9 8.5h4"/>',
+  book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+  pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.3a6.5 6.5 0 0 1 3.5 5.7"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  share:'<path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+  right:'<path d="m9 18 6-6-6-6"/>', left:'<path d="m15 18-6-6 6-6"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  check:'<path d="m5 12 5 5 9-10"/>', plus:'<path d="M12 5v14M5 12h14"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  hl:'<path d="M4 20h7"/><path d="m14.5 4.5 5 5L11 18H6v-5z"/>',
+  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  invite:'<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/>',
+  type:'<path d="M4 18 9 6l5 12M6 14h6M15 18l3-7 3 7"/>',
+  lamp:'<path d="M3 13h13.5a3.5 3.5 0 0 0 3.5-3.5V9h-2.5"/><path d="M4 13c0 3.3 3 6 7 6s7-2.7 7-6"/><path d="M8 21h6"/><path d="M11 9.5c-1.6-1.4-1.2-3.6 0-5.5 1.2 1.9 1.6 4.1 0 5.5z"/>',
+  flame:'<path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.6a5.5 5.5 0 0 1-11 0c0-2.7 1.6-4.4 2.7-5.4.3 2.1 1.3 3.2 2.4 3.5-.4-3.3-.6-5.9.4-8.7z"/>'
+};
+function ic(name,size=20,opts={}){
+  const fill=opts.fill||'none', stroke=opts.stroke||'currentColor', sw=opts.sw||1.7;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}" stroke="${fill!=='none'&&!opts.stroke?'none':stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name]}</svg>`;
+}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const snip=(s,n)=>s.length>n?s.slice(0,n).replace(/\s+\S*$/,'')+'…':s;
+const todayKey=(d=new Date())=>d.toISOString().slice(0,10);
+
+/* ---------- Conta e armazenamento ----------
+   MODO DE TESTE (padrão): as contas ficam salvas só neste navegador.
+   MODO FIREBASE: cole aqui a configuração do seu projeto
+   (Console do Firebase > Configurações do projeto > Seus apps > Web)
+   e ative "E-mail/senha" em Authentication > Sign-in method.
+   Exemplo: const FIREBASE_CONFIG={apiKey:"...",authDomain:"...",projectId:"...",appId:"..."}; */
+const FIREBASE_CONFIG=null;
+const FB_VER='10.12.2';
+
+const LS={
+  get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+/* Dados de cada usuário. Depois, troque por Firestore. */
+const store={
+  load(uid){return LS.get('lampada:data:'+uid)},
+  save(uid,data){LS.set('lampada:data:'+uid,data)}
+};
+const prefersDark=()=>!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+const fresh=()=>({dark:prefersDark(),font:19,last:null,readDays:[],best:0,chaptersRead:0,hl:{},fav:{},notes:[],amen:{}});
+
+let S=null, USER=null;
+const U={view:'inicio',book:'Salmos',chapter:23,testament:'AT',query:'',sel:null,showColors:false,cat:'Todas',draft:null,
+  auth:{mode:'entrar',name:'',email:'',pass:'',show:false,error:'',info:'',busy:false}};
+const persist=()=>{if(USER&&S)store.save(USER.uid,S)};
+function startSession(user){
+  USER=user;S=Object.assign(fresh(),store.load(user.uid)||{});
+  U.view='inicio';U.sel=null;U.draft=null;U.cat='Todas';
+  U.auth={mode:'entrar',name:'',email:'',pass:'',show:false,error:'',info:'',busy:false};
+  render();
+}
+function endSession(){document.getElementById('toast').classList.remove('show');USER=null;S=null;U.view='inicio';U.sel=null;U.draft=null;render()}
+
+async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const localAuth={
+  users(){return LS.get('lampada:users')||{}},
+  async signUp(name,email,pass){
+    const us=this.users(),k=email.toLowerCase();
+    if(us[k])throw{code:'auth/email-already-in-use'};
+    const salt=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+    const u={uid:'u'+Date.now(),name,email:k,salt,hash:await sha256(salt+pass),created:Date.now()};
+    us[k]=u;LS.set('lampada:users',us);LS.set('lampada:session',u.uid);return u;
+  },
+  async signIn(email,pass){
+    const u=this.users()[email.toLowerCase()];
+    if(!u||u.hash!==await sha256(u.salt+pass))throw{code:'auth/invalid-credential'};
+    LS.set('lampada:session',u.uid);return u;
+  },
+  current(){const id=LS.get('lampada:session');return Object.values(this.users()).find(u=>u.uid===id)||null}
+};
+let fb=null;
+const auth={
+  async init(){
+    if(!FIREBASE_CONFIG){const u=localAuth.current();u?startSession(u):render();return}
+    render();
+    try{
+      const base=`https://www.gstatic.com/firebasejs/${FB_VER}/`;
+      const {initializeApp}=await import(base+'firebase-app.js');
+      const m=await import(base+'firebase-auth.js');
+      fb={m,a:m.getAuth(initializeApp(FIREBASE_CONFIG))};
+      m.onAuthStateChanged(fb.a,u=>{
+        if(u)startSession({uid:u.uid,name:u.displayName||u.email.split('@')[0],email:u.email,created:Date.parse(u.metadata.creationTime)||Date.now()});
+        else endSession();
+      });
+    }catch(e){U.auth.error='Não foi possível conectar ao Firebase. Confira a configuração.';render()}
+  },
+  async signUp(name,email,pass){
+    if(!fb){startSession(await localAuth.signUp(name,email,pass));return}
+    const c=await fb.m.createUserWithEmailAndPassword(fb.a,email,pass);
+    await fb.m.updateProfile(c.user,{displayName:name});
+    startSession({uid:c.user.uid,name,email,created:Date.now()});
+  },
+  async signIn(email,pass){
+    if(!fb){startSession(await localAuth.signIn(email,pass));return}
+    await fb.m.signInWithEmailAndPassword(fb.a,email,pass);
+  },
+  async signOut(){
+    if(!fb){LS.del('lampada:session');endSession();return}
+    await fb.m.signOut(fb.a);
+  },
+  async reset(email){
+    if(!fb)throw{code:'local/reset'};
+    await fb.m.sendPasswordResetEmail(fb.a,email);
+  }
+};
+const AUTH_ERR={
+  'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.',
+  'auth/email-already-in-use':'Já existe uma conta com este e-mail. Tente entrar.','auth/invalid-email':'Digite um e-mail válido.',
+  'auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/too-many-requests':'Muitas tentativas. Espere um pouco e tente de novo.',
+  'auth/network-request-failed':'Sem conexão. Verifique sua internet.',
+  'local/reset':'No modo de teste não há recuperação de senha. Com o Firebase ligado, você recebe um e-mail para trocar a senha.'
+};
+const firstName=()=>(USER?.name||'').trim().split(/\s+/)[0]||'';
+const initials=()=>{const p=(USER?.name||'?').trim().split(/\s+/);return ((p[0]||'')[0]+((p[1]||'')[0]||'')).toUpperCase()};
+
+/* ---------- Comunidade (vazia até ligar o Firebase) ---------- */
+const GROUPS=[];   // {name,members,plan,pct,today}
+const FRIENDS=[];  // [nome, iniciais, ofensiva, leuHoje]
+const POSTS=[];    // {id,name,initials,where,ref,text,base}
+const ACTIVITY=[]; // [nome, iniciais, texto, quando, corDoAvatar]
+
+/* ---------- Lógica ---------- */
+function streak(){
+  const set=new Set(S.readDays);let n=0;const d=new Date();
+  if(!set.has(todayKey(d)))d.setDate(d.getDate()-1);
+  while(set.has(todayKey(d))){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+const readToday=()=>S.readDays.includes(todayKey());
+function markRead(){
+  if(readToday())return;
+  S.readDays.push(todayKey());S.chaptersRead++;
+  const s=streak();if(s>S.best)S.best=s;persist();
+  toast(s===1?'Leitura registrada · sua ofensiva começou!':`Leitura de hoje registrada · ${s} dias seguidos`);
+}
+function openBook(book,chapter,verse){
+  U.book=book;U.chapter=chapter||(book==='Salmos'?23:1);U.sel=verse||null;U.showColors=false;U.view='leitor';
+  S.last={book:U.book,chapter:U.chapter,verse:verse||1};persist();markRead();render();
+}
+let tTimer;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(()=>t.classList.remove('show'),2000)}
+async function shareText(text){
+  try{ if(navigator.share){await navigator.share({text});return} }catch(e){return}
+  try{await navigator.clipboard.writeText(text);toast('Copiado para compartilhar')}catch(e){toast('Não foi possível copiar')}
+}
+function fmtDate(ts){
+  const d=new Date(ts),now=new Date();
+  if(todayKey(d)===todayKey(now))return'Hoje';
+  const y=new Date(now);y.setDate(now.getDate()-1);
+  if(todayKey(d)===todayKey(y))return'Ontem';
+  return d.toLocaleDateString('pt-BR',{day:'numeric',month:'short'}).replace('.','');
+}
+const verseText=ref=>{const m=/^(.+) (\d+):(\d+)$/.exec(ref||'');if(!m)return'';const ch=TEXTS[`${m[1]} ${m[2]}`];return ch?ch[m[3]-1]||'':''};
+
+/* ---------- Telas ---------- */
+function emptyCard(icon,title,text,btn,action){
+  return `<div class="card" style="border-radius:16px;padding:20px;display:flex;flex-direction:column;align-items:flex-start;gap:8px">
+    <span style="width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent-ink);display:flex;align-items:center;justify-content:center">${ic(icon,20)}</span>
+    <span style="font-size:16px;font-weight:600;margin-top:4px">${title}</span>
+    <span style="font-size:14px;line-height:1.5" class="muted">${text}</span>
+    ${btn?`<button class="btn soft" style="margin-top:6px" data-a="${action}">${btn}</button>`:''}
+  </div>`;
+}
+function vInicio(){
+  const h=new Date().getHours();
+  const greet=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+  let date=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});date=date[0].toUpperCase()+date.slice(1);
+  const wd=(new Date().getDay()+6)%7, set=new Set(S.readDays);
+  const week=['S','T','Q','Q','S','S','D'].map((l,i)=>{
+    const d=new Date();d.setDate(d.getDate()-wd+i);
+    const done=set.has(todayKey(d)), today=i===wd;
+    const border=done?'0':today?'1.5px dashed var(--accent)':'1.5px solid var(--line)';
+    return `<div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+      <span style="font-size:12px;font-weight:${today?700:500};color:${today?'var(--text)':'var(--muted)'}">${l}</span>
+      <span style="width:32px;height:32px;border-radius:50%;border:${border};background:${done?'var(--accent)':'transparent'};color:var(--accent-text);display:flex;align-items:center;justify-content:center">${done?ic('check',16,{sw:2.4}):''}</span></div>`}).join('');
+  const st=streak(), vodFav=!!S.fav[VOD.ref], isNew=!S.readDays.length&&!S.notes.length;
+  return `<div class="pad fade">
+  <div class="between" style="align-items:flex-start">
+    <div><p style="margin:0;font-size:13px" class="muted">${date}</p><h1 style="margin-top:4px">${greet}, ${esc(firstName())}</h1></div>
+    <button data-a="go" data-v="perfil" aria-label="Abrir perfil" class="avatar" style="width:44px;height:44px;border:0;background:var(--accent-soft);color:var(--accent-ink);font-size:15px">${esc(initials())}</button>
+  </div>
+  <p style="margin:-10px 0 0;font-size:15px;line-height:1.5" class="muted">${isNew?'Que bom ter você aqui. Comece com um capítulo, sem pressa.':'Um capítulo por dia já é caminho. Comece com calma, sem pressa.'}</p>
+  <div class="card" style="padding:22px">
+    <p class="eyebrow" style="margin-bottom:12px">Versículo do dia</p>
+    <p class="serif" style="margin:0;font-size:21px;line-height:1.45">${VOD.text}</p>
+    <div class="between" style="margin-top:14px">
+      <span style="font-size:13px" class="muted">${VOD.ref}</span>
+      <div class="row" style="margin-right:-10px">
+        <button class="icon-btn" data-a="favRef" data-v="${VOD.ref}" aria-label="Favoritar versículo do dia" aria-pressed="${vodFav}">${ic('star',20,vodFav?{fill:'var(--accent)'}:{})}</button>
+        <button class="icon-btn" data-a="shareVod" aria-label="Compartilhar versículo do dia">${ic('share')}</button>
+      </div>
+    </div>
+  </div>
+  <button class="press" data-a="continue" style="display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;border:0;background:var(--accent);color:var(--accent-text);text-align:left">
+    <span style="width:42px;height:42px;border-radius:12px;background:var(--on-accent);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic('book',22)}</span>
+    <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">${S.last?'Continuar leitura':'Começar a leitura'}</span><span style="font-size:13px;opacity:.85">${S.last?`${esc(S.last.book)} ${S.last.chapter} · versículo ${S.last.verse}`:'Sugestão: Salmos 23'}</span></span>
+    ${ic('right',20,{sw:1.8})}
+  </button>
+  <div class="card" style="padding:20px">
+    <div class="row" style="gap:14px">
+      <span style="width:46px;height:46px;border-radius:50%;background:var(--flame-soft);color:var(--flame);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic('flame',24,{fill:'currentColor'})}</span>
+      <div><div style="font-size:22px;font-weight:700;letter-spacing:-.01em">${st?`${st} ${st===1?'dia seguido':'dias seguidos'}`:'Sua ofensiva'}</div>
+      <div style="font-size:13px;margin-top:2px" class="muted">${readToday()?'Você já leu hoje. Que bom!':st?'Leia hoje para manter a sequência.':'Leia um capítulo hoje para começar.'}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:18px">${week}</div>
+  </div>
+  <section style="display:flex;flex-direction:column;gap:12px">
+    <div class="between"><h2>Últimas anotações</h2>${S.notes.length?'<button class="link" data-a="go" data-v="notas">Ver todas</button>':''}</div>
+    ${S.notes.length?'':emptyCard('pen','Seu diário começa aqui','Guarde reflexões, orações e o que você aprender na leitura.','Escrever anotação','newNote')}
+    ${S.notes.slice(0,2).map(n=>`<button class="card press" data-a="editNote" data-v="${n.id}" style="text-align:left;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:6px">
+      <span style="font-size:12px" class="muted">${esc(n.cat)} · ${fmtDate(n.date)}</span>
+      <span style="font-size:16px;font-weight:600">${esc(n.title)}</span>
+      <span style="font-size:14px;line-height:1.45" class="muted">${esc(snip(n.body,90))}</span></button>`).join('')}
+  </section>
+  <section style="display:flex;flex-direction:column;gap:12px">
+    <h2>Leia com amigos</h2>
+    ${GROUPS.length?'':emptyCard('users','Ninguém por aqui ainda','Convide amigos para criar grupos de devocional e acompanhar a leitura juntos.','Convidar amigos','invite')}
+    <div class="hscroll" style="${GROUPS.length?'':'display:none'}">${GROUPS.map(g=>`<button class="card press" data-a="go" data-v="comunidade" style="flex:0 0 210px;text-align:left;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px">
+      <span style="font-size:15px;font-weight:600">${g.name}</span><span style="font-size:13px" class="muted">${g.plan}</span>
+      <span class="bar" style="width:100%"><span style="width:${g.pct}%"></span></span><span style="font-size:12px" class="muted">${g.today}</span></button>`).join('')}</div>
+  </section>
+  <section style="display:${ACTIVITY.length?'flex':'none'};flex-direction:column;gap:4px">
+    <h2 style="margin-bottom:8px">Amigos hoje</h2>
+    ${ACTIVITY.map(([n,ini,txt,when,a])=>`<div class="row" style="gap:12px;padding:10px 0;border-bottom:1px solid var(--line)">
+      <span class="avatar" style="width:36px;height:36px;background:var(--a${a});font-size:13px">${ini}</span>
+      <span style="flex:1;font-size:14px;line-height:1.4"><strong style="font-weight:600">${n}</strong> ${txt}</span>
+      <span style="font-size:12px" class="muted">${when}</span></div>`).join('')}
+  </section>
+</div>`;
+}
+
+function bookList(){
+  const q=norm(U.query.trim());
+  const ref=/^(.+?)\s+(\d+)(?::(\d+))?$/.exec(U.query.trim());
+  const qBook=q.replace(/\s*\d+(:\d+)?$/,'');
+  const src=q?ALL.filter(b=>norm(b[0]).includes(qBook)):(U.testament==='AT'?AT:NT);
+  const hits=[];
+  if(q.length>=3)for(const k in TEXTS)TEXTS[k].forEach((t,i)=>{if(norm(t).includes(q))hits.push({ref:`${k}:${i+1}`,text:t,book:k.replace(/ \d+$/,''),ch:+k.match(/\d+$/)[0],v:i+1})});
+  let html='';
+  if(hits.length)html+=`<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px"><p class="eyebrow" style="color:var(--muted)">No texto</p>
+    ${hits.map(h=>`<button class="card press" data-a="openRef" data-book="${h.book}" data-ch="${h.ch}" data-verse="${h.v}" style="text-align:left;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px">
+    <span style="font-size:12px;font-weight:600;color:var(--accent-ink)">${h.ref}</span><span class="serif" style="font-size:15px;line-height:1.5">${esc(h.text)}</span></button>`).join('')}</div>`;
+  html+=src.map(([name,ch])=>{
+    let c='',v='';
+    if(ref&&norm(name).startsWith(norm(ref[1]))){c=Math.min(+ref[2],ch);v=ref[3]||''}
+    return `<button class="list-btn" data-a="openRef" data-book="${name}" data-ch="${c}" data-verse="${v}">
+    <span style="flex:1;font-size:16px;font-weight:500">${name}</span><span style="font-size:13px" class="muted">${ch} ${ch===1?'capítulo':'capítulos'}</span><span class="muted" style="display:flex">${ic('right',16,{sw:1.8})}</span></button>`}).join('');
+  if(!src.length&&!hits.length)html=`<p class="muted" style="margin:20px 0 0;font-size:14px;text-align:center">Nada encontrado para “${esc(U.query)}”.</p>`;
+  return html;
+}
+function vBiblia(){
+  const seg=(k,l)=>`<button data-a="testament" data-v="${k}" style="height:40px;border:0;border-radius:9px;background:${U.testament===k?'var(--surface)':'transparent'};color:${U.testament===k?'var(--text)':'var(--muted)'};font-size:14px;font-weight:500;transition:background .2s">${l}</button>`;
+  return `<div class="pad fade" style="gap:18px">
+  <div><h1>Bíblia</h1><p class="sub">Almeida Revista e Corrigida</p></div>
+  <label class="row" style="gap:10px;height:48px;padding:0 14px;border-radius:14px;background:var(--surface2);color:var(--muted)">
+    ${ic('search',18,{sw:1.8})}
+    <input id="q" value="${esc(U.query)}" placeholder="Buscar livro, palavra ou versículo" aria-label="Buscar na Bíblia" class="field" style="font-size:15px;color:var(--text)" autocomplete="off">
+  </label>
+  <div id="segWrap" style="display:${U.query.trim()?'none':'grid'};grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--surface2)">${seg('AT','Antigo Testamento')}${seg('NT','Novo Testamento')}</div>
+  <div id="books" style="display:flex;flex-direction:column">${bookList()}</div>
+</div>`;
+}
+function vLeitor(){
+  const key=`${U.book} ${U.chapter}`, text=TEXTS[key], max=(ALL.find(b=>b[0]===U.book)||['',1])[1];
+  const verses=text?text.map((t,i)=>{const ref=`${key}:${i+1}`,c=S.hl[ref];
+    return `<button class="verse${U.sel===i+1?' sel':''}" data-a="sel" data-v="${i+1}" style="font-size:${S.font}px;${c?`background:var(--hl-${c})`:''}"><sup>${i+1}</sup>${t}${S.fav[ref]?` <span style="color:var(--accent);display:inline-flex;vertical-align:-1px" role="img" aria-label="Favorito">${ic('star',13,{fill:'currentColor'})}</span>`:''}</button>`}).join(''):'';
+  return `<div class="fade" style="display:flex;flex-direction:column;min-height:100%">
+  <div class="between" style="padding:14px 12px 6px">
+    <button class="icon-btn" style="color:var(--text)" data-a="go" data-v="biblia" aria-label="Voltar aos livros">${ic('left',22,{sw:1.8})}</button>
+    <span style="font-size:14px;font-weight:500" class="muted">ARC</span>
+    <div class="row" style="gap:2px;background:var(--surface2);border-radius:12px;padding:2px">
+      <button data-a="font" data-v="-1" aria-label="Diminuir texto" style="width:40px;height:40px;border:0;background:transparent;font-family:var(--serif);font-size:14px">A</button>
+      <button data-a="font" data-v="1" aria-label="Aumentar texto" style="width:40px;height:40px;border:0;background:transparent;font-family:var(--serif);font-size:20px">A</button>
+    </div>
+  </div>
+  <div style="padding:18px 28px 8px"><p style="margin:0;font-size:13px;font-weight:500;letter-spacing:.06em;text-transform:uppercase" class="muted">${esc(U.book)}</p>
+    <h1 class="serif" style="margin-top:2px;font-size:44px;font-weight:500">${U.chapter}</h1></div>
+  ${text?`<div style="padding:10px 20px 8px;display:flex;flex-direction:column;gap:2px">${verses}</div>
+    <p style="margin:6px 28px 0;font-size:13px" class="muted">Toque em um versículo para destacar, salvar ou anotar.</p>`
+  :`<div style="margin:24px 22px 0;padding:22px;border-radius:16px;border:1px dashed var(--line);display:flex;flex-direction:column;gap:8px">
+    <p style="margin:0;font-size:15px;font-weight:600">Texto carregado pela API</p>
+    <p style="margin:0;font-size:14px;line-height:1.5" class="muted">Neste protótipo só Salmos 23 tem texto de exemplo. No app, cada capítulo vem do provedor da tradução licenciada.</p>
+    <button class="btn soft" style="align-self:flex-start;margin-top:6px" data-a="openRef" data-book="Salmos" data-ch="23">Abrir Salmos 23</button></div>`}
+  <div class="between" style="margin-top:auto;padding:22px 16px 18px">
+    <button class="btn ghost" style="padding-left:8px;opacity:${U.chapter<=1?.4:1}" data-a="ch" data-v="-1" ${U.chapter<=1?'disabled':''}>${ic('left',18,{sw:1.8})}${esc(U.book)} ${Math.max(1,U.chapter-1)}</button>
+    <button class="btn ghost" style="padding-right:8px;opacity:${U.chapter>=max?.4:1}" data-a="ch" data-v="1" ${U.chapter>=max?'disabled':''}>${esc(U.book)} ${Math.min(max,U.chapter+1)}${ic('right',18,{sw:1.8})}</button>
+  </div>
+</div>`;
+}
+function vNotas(){
+  const cats=['Todas',...CATS,'Versículos favoritos'];
+  let body='';
+  if(U.cat==='Versículos favoritos'){
+    const favs=Object.keys(S.fav).filter(k=>S.fav[k]);
+    body=favs.length?favs.map(ref=>{const t=ref===VOD.ref?VOD.text:verseText(ref);const m=/^(.+) (\d+):(\d+)$/.exec(ref);
+      return `<button class="card press" data-a="openRef" data-book="${m[1]}" data-ch="${m[2]}" data-verse="${m[3]}" style="text-align:left;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:6px">
+      <span style="font-size:12px;font-weight:600;color:var(--accent-ink)">${ref}</span><span class="serif" style="font-size:16px;line-height:1.5">${esc(t)}</span></button>`}).join(''):empty();
+  }else{
+    const list=U.cat==='Todas'?S.notes:S.notes.filter(n=>n.cat===U.cat);
+    body=list.length?list.map(n=>`<div class="card" style="border-radius:16px;padding:16px 8px 10px 18px;display:flex;gap:6px">
+      <button data-a="editNote" data-v="${n.id}" style="flex:1;min-width:0;text-align:left;border:0;background:transparent;padding:0;display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:12px;font-weight:500;color:var(--accent-ink)">${esc(n.cat)}</span>
+        <span style="font-size:16px;font-weight:600">${esc(n.title)}</span>
+        <span style="font-size:14px;line-height:1.45" class="muted">${esc(snip(n.body,110))}</span>
+        <span class="row" style="flex-wrap:wrap;gap:6px;margin-top:4px;padding-bottom:6px">
+          ${n.verse?`<span style="font-size:12px;padding:4px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent-ink)">${esc(n.verse)}</span>`:''}
+          <span style="font-size:12px" class="muted">${n.tags.map(t=>'#'+esc(t)).join(' ')}</span>
+          <span style="font-size:12px;margin-left:auto" class="muted">${fmtDate(n.date)}</span></span>
+      </button>
+      <button class="icon-btn" style="margin-top:-10px" data-a="favNote" data-v="${n.id}" aria-label="${n.fav?'Remover dos favoritos':'Favoritar anotação'}" aria-pressed="${n.fav}">${ic('star',19,n.fav?{fill:'var(--accent)'}:{})}</button>
+    </div>`).join(''):empty();
+  }
+  function empty(){return `<div style="padding:36px 12px;text-align:center"><p style="margin:0;font-size:16px;font-weight:600">Nada aqui ainda</p><p style="margin:6px 0 0;font-size:14px" class="muted">Escreva sua primeira anotação desta categoria.</p></div>`}
+  return `<div class="pad fade" style="gap:18px;padding-bottom:40px">
+  <div class="between" style="align-items:flex-end"><div><h1>Anotações</h1><p class="sub">Seu diário com Deus</p></div>
+    <button class="btn" style="padding-left:10px" data-a="newNote">${ic('plus',18,{sw:2})}Nova</button></div>
+  <div class="hscroll" style="gap:8px">${cats.map(c=>`<button class="pill${U.cat===c?' on':''}" data-a="cat" data-v="${c}">${c}</button>`).join('')}</div>
+  <div style="display:flex;flex-direction:column;gap:10px">${body}</div>
+</div>`;
+}
+function vEditor(){
+  const d=U.draft, vt=verseText(d.verse);
+  return `<div class="fade" style="display:flex;flex-direction:column;min-height:100%">
+  <div class="between" style="padding:14px 16px 6px 8px">
+    <button data-a="go" data-v="notas" style="height:44px;padding:0 10px 0 4px;border:0;background:transparent;font-size:15px;display:flex;align-items:center;gap:2px">${ic('left',22,{sw:1.8})}Anotações</button>
+    <button class="btn" style="padding:0 18px" data-a="saveNote">Salvar</button>
+  </div>
+  <div style="padding:10px 24px 28px;display:flex;flex-direction:column;gap:16px;flex:1">
+    <span style="font-size:13px" class="muted">${d.id?'Editando anotação':new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})}</span>
+    <input id="dTitle" class="field" value="${esc(d.title)}" placeholder="Título" aria-label="Título da anotação" style="font-size:26px;font-weight:600;letter-spacing:-.02em">
+    ${d.verse?`<div class="row" style="align-self:flex-start;gap:4px;padding:0 4px 0 12px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ink)">
+      ${ic('book',15,{sw:1.8})}<span style="font-size:14px;font-weight:500;margin-left:4px">${esc(d.verse)}</span>
+      <button data-a="rmVerse" aria-label="Remover versículo vinculado" style="width:36px;height:36px;border:0;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center">${ic('x',14,{sw:2})}</button></div>
+      ${vt?`<p class="serif muted" style="margin:-4px 0 0;padding-left:14px;border-left:2px solid var(--line);font-size:15px;line-height:1.55">${esc(vt)}</p>`:''}`:''}
+    <div class="row" style="flex-wrap:wrap;gap:6px">${CATS.map(c=>`<button class="pill sm${d.cat===c?' on':''}" data-a="dCat" data-v="${c}">${c}</button>`).join('')}</div>
+    <textarea id="dBody" class="field serif" placeholder="O que Deus falou com você hoje?" aria-label="Conteúdo da anotação" style="flex:1;min-height:220px;resize:none;font-size:17px;line-height:1.65">${esc(d.body)}</textarea>
+    <label class="row" style="gap:10px;padding-top:14px;border-top:1px solid var(--line)">
+      <span style="font-size:13px;font-weight:500" class="muted">Tags</span>
+      <input id="dTags" class="field" value="${esc(d.tags)}" placeholder="fé, família, oração" style="height:40px;font-size:14px"></label>
+    ${d.id?`<button data-a="delNote" style="align-self:flex-start;height:40px;padding:0 12px 0 8px;border:0;background:transparent;color:var(--danger);font-size:14px;display:flex;align-items:center;gap:6px">${ic('trash',17)}Excluir anotação</button>`:''}
+  </div></div>`;
+}
+function vComunidade(){
+  return `<div class="pad fade" style="gap:24px">
+  <div class="between" style="align-items:flex-end"><div><h1>Comunidade</h1><p class="sub">Caminhando junto</p></div>
+    <button class="btn ghost" style="padding-left:10px" data-a="invite">${ic('invite',17)}Convidar</button></div>
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <h2>Amigos</h2>
+    ${FRIENDS.length?`<div class="hscroll" style="gap:14px">${FRIENDS.map(([n,ini,st,read],i)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;width:60px">
+    <span style="width:56px;height:56px;border-radius:50%;border:2px solid ${read?'var(--accent)':'var(--line)'};padding:3px;display:block"><span class="avatar" style="width:100%;height:100%;background:var(--a${i%5});font-size:15px">${esc(ini)}</span></span>
+    <span style="font-size:12px;font-weight:500">${esc(n)}</span><span class="muted row" style="font-size:11px;gap:2px;margin-top:-4px"><span style="color:var(--flame);display:flex">${ic('flame',11,{fill:'currentColor'})}</span>${st}</span></div>`).join('')}</div>`
+    :emptyCard('invite','Você ainda não tem amigos aqui','Mande o link do app para quem você quer acompanhar na leitura.','Convidar amigos','invite')}
+  </section>
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <div class="between"><h2>Grupos de devocional</h2>${GROUPS.length?'<button class="link" data-a="soon">Criar grupo</button>':''}</div>
+    ${GROUPS.length?GROUPS.map(g=>`<div class="card" style="border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px">
+      <div class="between"><span style="font-size:16px;font-weight:600">${esc(g.name)}</span><span style="font-size:12px" class="muted">${esc(g.members)}</span></div>
+      <span style="font-size:13px" class="muted">${esc(g.plan)}</span><span class="bar"><span style="width:${g.pct}%"></span></span><span style="font-size:12px" class="muted">${esc(g.today)}</span></div>`).join('')
+    :emptyCard('book','Nenhum grupo ainda','Crie um grupo para ler o mesmo plano com amigos, a família ou a sua igreja.','Criar grupo','soon')}
+  </section>
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <h2>Reflexões dos amigos</h2>
+    ${POSTS.length?POSTS.map((p,i)=>{const on=!!S.amen[p.id];return `<div class="card" style="border-radius:16px;padding:16px 18px 8px;display:flex;flex-direction:column;gap:10px">
+      <div class="row" style="gap:10px"><span class="avatar" style="width:34px;height:34px;background:var(--a${(i*2)%5});font-size:12px">${esc(p.initials)}</span>
+      <span style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">${esc(p.name)}</span><span style="font-size:12px" class="muted">${esc(p.where)}</span></span></div>
+      ${p.ref?`<span style="font-size:12px;font-weight:600;color:var(--accent-ink)">${esc(p.ref)}</span>`:''}
+      <p class="serif" style="margin:0;font-size:16px;line-height:1.55">${esc(p.text)}</p>
+      <div class="row" style="gap:4px;margin-left:-8px">
+        <button data-a="amen" data-v="${p.id}" aria-pressed="${on}" style="height:40px;padding:0 10px;border:0;border-radius:10px;background:${on?'var(--accent-soft)':'transparent'};color:${on?'var(--accent-ink)':'var(--muted)'};font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;transition:background .2s">${ic('heart',17,on?{fill:'currentColor',stroke:'currentColor'}:{})}Amém · ${p.base+(on?1:0)}</button>
+        <button data-a="soon" style="height:40px;padding:0 10px;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:500">Responder</button>
+      </div></div>`}).join('')
+    :`<p class="muted" style="margin:0;font-size:14px;line-height:1.5">Quando seus amigos compartilharem o que aprenderam, as reflexões aparecem aqui.</p>`}
+  </section></div>`;
+}
+function vPerfil(){
+  const st=streak();
+  const stats=[[st+(st===1?' dia':' dias'),'Ofensiva atual'],[S.best+(S.best===1?' dia':' dias'),'Maior ofensiva'],[S.chaptersRead,'Capítulos lidos'],[S.notes.length,'Anotações']];
+  const badges=[['1','Primeira leitura',S.chaptersRead>=1],['7','Primeira semana',S.best>=7],['30','30 dias',S.best>=30],['66','Bíblia inteira',false]];
+  const since=new Date(USER.created||Date.now()).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  return `<div class="pad fade" style="padding-top:32px;gap:24px">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+    <span class="avatar" style="width:84px;height:84px;background:var(--accent-soft);color:var(--accent-ink);font-size:28px">${esc(initials())}</span>
+    <h1 style="margin-top:6px;font-size:22px">${esc(USER.name)}</h1><p class="muted" style="margin:0;font-size:14px">${esc(USER.email)} · desde ${since}</p></div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${stats.map(([v,l])=>`<div class="card" style="border-radius:16px;padding:16px"><div style="font-size:24px;font-weight:700;letter-spacing:-.01em">${v}</div><div style="font-size:13px;margin-top:2px" class="muted">${l}</div></div>`).join('')}</div>
+  <section style="display:flex;flex-direction:column;gap:12px"><h2>Conquistas</h2>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${badges.map(([m,l,on])=>`<div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;opacity:${on?1:.45}">
+      <span style="width:52px;height:52px;border-radius:16px;background:${on?'var(--accent-soft)':'var(--surface2)'};color:${on?'var(--accent-ink)':'var(--muted)'};font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center">${m}</span>
+      <span style="font-size:11px;line-height:1.3" class="muted">${l}</span></div>`).join('')}</div></section>
+  <div class="card" style="border-radius:16px;overflow:hidden">
+    <button class="setting" data-a="dark" role="switch" aria-checked="${S.dark}">${ic('moon')}<span style="flex:1">Modo escuro</span><span class="switch${S.dark?' on':''}"></span></button>
+    <div class="setting" style="padding-right:8px">${ic('type')}<span style="flex:1">Tamanho do texto</span>
+      <button data-a="font" data-v="-1" aria-label="Diminuir texto" style="width:40px;height:40px;border:0;background:transparent;font-size:18px">−</button>
+      <span class="muted" style="font-size:14px;width:28px;text-align:center">${S.font}</span>
+      <button data-a="font" data-v="1" aria-label="Aumentar texto" style="width:40px;height:40px;border:0;background:transparent;font-size:18px">+</button></div>
+    ${[['Tradução','ARC'],['Lembrete diário','Desligado'],['Quem vê meu progresso','Amigos']].map(([l,v],i,a)=>`<button class="setting" data-a="soon" style="${i===a.length-1?'border-bottom:0':''}"><span style="flex:1">${l}</span><span class="muted" style="font-size:14px">${v}</span><span class="muted" style="display:flex">${ic('right',16,{sw:1.8})}</span></button>`).join('')}
+  </div>
+  <button class="btn ghost" data-a="logout" style="align-self:stretch;justify-content:center;height:48px;color:var(--danger)">Sair da conta</button>
+</div>`;
+}
+
+/* ---------- Entrar / Criar conta ---------- */
+function vAuth(){
+  const a=U.auth, cad=a.mode==='criar';
+  const tab=(k,l)=>`<button type="button" data-a="authMode" data-v="${k}" aria-pressed="${a.mode===k}" style="height:40px;border:0;border-radius:9px;background:${a.mode===k?'var(--surface)':'transparent'};color:${a.mode===k?'var(--text)':'var(--muted)'};font-size:14px;font-weight:${a.mode===k?600:500};box-shadow:${a.mode===k?'0 1px 2px rgba(0,0,0,.06)':'none'};transition:background .2s">${l}</button>`;
+  return `<div class="auth fade">
+  <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-top:8px">
+    <h1 class="wordmark" style="font-size:52px;margin:20px 0 6px" aria-label="lâmpada">lâmpada<i aria-hidden="true"></i></h1>
+    <p class="serif muted" style="margin:0;font-size:16px;line-height:1.5;max-width:300px">“Lâmpada para os meus pés é tua palavra e luz, para o meu caminho.”</p>
+    <span class="muted" style="font-size:12px">Salmos 119:105</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--surface2)">${tab('entrar','Entrar')}${tab('criar','Criar conta')}</div>
+  <form id="authForm" novalidate style="display:flex;flex-direction:column;gap:14px">
+    ${cad?`<div class="f"><label for="aName">Nome</label><input id="aName" class="input" autocomplete="name" value="${esc(a.name)}" placeholder="Como quer ser chamado"></div>`:''}
+    <div class="f"><label for="aEmail">E-mail</label><input id="aEmail" class="input" type="email" inputmode="email" autocomplete="email" autocapitalize="off" value="${esc(a.email)}" placeholder="voce@email.com"></div>
+    <div class="f"><label for="aPass">Senha</label>
+      <div style="position:relative"><input id="aPass" class="input" type="${a.show?'text':'password'}" autocomplete="${cad?'new-password':'current-password'}" value="${esc(a.pass)}" placeholder="${cad?'Mínimo de 6 caracteres':'Sua senha'}" style="padding-right:84px">
+      <button type="button" data-a="authShow" style="position:absolute;right:4px;top:5px;height:40px;padding:0 12px;border:0;border-radius:10px;background:transparent;font-size:13px;font-weight:500;color:var(--accent-ink)">${a.show?'Ocultar':'Mostrar'}</button></div></div>
+    ${a.error?`<p role="alert" style="margin:0;font-size:14px;line-height:1.45;color:var(--danger)">${esc(a.error)}</p>`:''}
+    ${a.info?`<p role="status" style="margin:0;font-size:14px;line-height:1.45;color:var(--accent-ink)">${esc(a.info)}</p>`:''}
+    <button type="submit" class="btn press" ${a.busy?'disabled':''} style="height:52px;justify-content:center;font-size:16px;margin-top:4px;opacity:${a.busy?.7:1}">${a.busy?'Aguarde…':cad?'Criar conta':'Entrar'}</button>
+    ${cad?'':`<button type="button" data-a="authReset" class="link" style="align-self:center;padding:10px">Esqueci minha senha</button>`}
+  </form>
+  <p class="muted" style="margin:auto 0 0;font-size:12px;line-height:1.5;text-align:center">${FIREBASE_CONFIG?'Ao continuar, você concorda com os termos de uso do Lâmpada.':'Modo de teste: a conta fica salva só neste navegador.'}</p>
+</div>`;
+}
+function syncAuth(){
+  const g=id=>document.getElementById(id);
+  if(g('aName'))U.auth.name=g('aName').value;
+  if(g('aEmail'))U.auth.email=g('aEmail').value;
+  if(g('aPass'))U.auth.pass=g('aPass').value;
+}
+async function submitAuth(){
+  syncAuth();const a=U.auth, cad=a.mode==='criar';
+  const name=a.name.trim(), email=a.email.trim(), pass=a.pass;
+  a.error='';a.info='';
+  if(cad&&!name)a.error='Digite seu nome.';
+  else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))a.error='Digite um e-mail válido.';
+  else if(cad&&pass.length<6)a.error='A senha precisa ter pelo menos 6 caracteres.';
+  else if(!pass)a.error='Digite sua senha.';
+  if(a.error){render();return}
+  a.busy=true;render();
+  try{ cad?await auth.signUp(name,email,pass):await auth.signIn(email,pass) }
+  catch(e){a.busy=false;a.error=AUTH_ERR[e&&e.code]||'Algo deu errado. Tente de novo.';if(!USER)render()}
+}
+
+/* ---------- Menu do versículo ---------- */
+function renderSheet(){
+  const w=document.getElementById('sheetWrap');
+  const key=`${U.book} ${U.chapter}`;
+  if(U.view!=='leitor'||U.sel==null||!TEXTS[key]){w.className='';w.innerHTML='';return}
+  const ref=`${key}:${U.sel}`, fav=!!S.fav[ref], cur=S.hl[ref];
+  w.className='open';
+  w.innerHTML=`<button class="scrim" data-a="closeSheet" aria-label="Fechar menu"></button>
+  <div class="sheet" role="dialog" aria-label="Opções do versículo">
+    <span class="grab"></span>
+    <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;font-weight:600;color:var(--accent-ink)">${ref}</span>
+      <span class="serif muted" style="font-size:15px;line-height:1.5">${esc(snip(TEXTS[key][U.sel-1],120))}</span></div>
+    ${U.showColors?`<div class="row" style="gap:14px;padding:4px 2px">${Object.keys(HLN).map(k=>`<button class="swatch${cur===k?' on':''}" style="background:var(--hl-${k})" data-a="hl" data-v="${k}" aria-label="Destacar em ${HLN[k]}" aria-pressed="${cur===k}"></button>`).join('')}
+      <span class="muted" style="font-size:13px;margin-left:auto">${cur?'Toque de novo para remover':''}</span></div>`:''}
+    <div class="actions">
+      <button class="${U.showColors?'on':''}" data-a="colors">${ic('hl',21)}Destacar</button>
+      <button data-a="favRef" data-v="${ref}">${ic('star',21,fav?{fill:'var(--accent)'}:{})}${fav?'Salvo':'Favoritar'}</button>
+      <button data-a="noteVerse">${ic('pen',21)}Anotar</button>
+      <button data-a="shareVerse">${ic('share',21)}Compartilhar</button>
+    </div>
+  </div>`;
+}
+
+/* ---------- Render ---------- */
+const VIEWS={inicio:vInicio,biblia:vBiblia,leitor:vLeitor,notas:vNotas,editor:vEditor,comunidade:vComunidade,perfil:vPerfil};
+const TAB={inicio:'inicio',biblia:'biblia',leitor:'biblia',notas:'notas',editor:'notas',comunidade:'comunidade',perfil:'perfil'};
+function render(keepScroll){
+  const dark=S?S.dark:prefersDark();
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  document.querySelector('meta[name=theme-color]').content=dark?'#121310':'#F7F6F2';
+  const view=document.getElementById('view'), top=view.scrollTop, nav=document.getElementById('nav');
+  if(!S){
+    const again=view.dataset.screen==='auth';
+    view.dataset.screen='auth';view.innerHTML=vAuth();nav.style.display='none';renderSheet();
+    if(again){view.scrollTop=top;view.querySelectorAll('.fade').forEach(e=>e.classList.remove('fade'))}
+    return;
+  }
+  view.dataset.screen='app';nav.style.display='';
+  view.innerHTML=VIEWS[U.view]();
+  if(keepScroll){view.scrollTop=top;view.querySelectorAll('.fade').forEach(e=>e.classList.remove('fade'))}
+  else view.scrollTop=0;
+  const tab=TAB[U.view];
+  document.getElementById('nav').innerHTML=[['inicio','Início','home'],['biblia','Bíblia','bible'],['notas','Anotações','pen'],['comunidade','Comunidade','users'],['perfil','Perfil','user']]
+    .map(([k,l,i])=>`<button data-a="go" data-v="${k}" ${tab===k?'aria-current="page"':''}>${ic(i,23)}${l}</button>`).join('');
+  renderSheet();
+}
+
+/* ---------- Ações ---------- */
+const A={
+  go:v=>{U.view=v;U.sel=null;U.showColors=false;U.draft=null;render()},
+  continue:()=>S.last?openBook(S.last.book,S.last.chapter,null):openBook('Salmos',23),
+  openRef:(_,el)=>openBook(el.dataset.book,+el.dataset.ch||null,+el.dataset.verse||null),
+  testament:v=>{U.testament=v;render(true)},
+  sel:v=>{v=+v;U.sel=U.sel===v?null:v;U.showColors=false;S.last.verse=v;persist();render(true)},
+  closeSheet:()=>{U.sel=null;U.showColors=false;render(true)},
+  colors:()=>{U.showColors=!U.showColors;renderSheet()},
+  hl:k=>{const ref=`${U.book} ${U.chapter}:${U.sel}`;if(S.hl[ref]===k)delete S.hl[ref];else S.hl[ref]=k;persist();render(true)},
+  favRef:ref=>{S.fav[ref]=!S.fav[ref];if(!S.fav[ref])delete S.fav[ref];persist();toast(S.fav[ref]?'Salvo em Versículos favoritos':'Removido dos favoritos');render(true)},
+  noteVerse:()=>{const ref=`${U.book} ${U.chapter}:${U.sel}`;U.sel=null;U.draft={id:null,title:'',body:'',verse:ref,cat:'Reflexões',tags:''};U.view='editor';render()},
+  shareVerse:()=>{const key=`${U.book} ${U.chapter}`;shareText(`“${TEXTS[key][U.sel-1]}” — ${key}:${U.sel}`)},
+  shareVod:()=>shareText(`“${VOD.text}” — ${VOD.ref}`),
+  font:v=>{S.font=Math.min(26,Math.max(15,S.font+ +v));persist();render(true)},
+  ch:v=>{const max=(ALL.find(b=>b[0]===U.book)||['',1])[1];U.chapter=Math.min(max,Math.max(1,U.chapter+ +v));U.sel=null;S.last={book:U.book,chapter:U.chapter,verse:1};persist();render()},
+  cat:v=>{U.cat=v;render(true)},
+  newNote:()=>{U.draft={id:null,title:'',body:'',verse:'',cat:'Reflexões',tags:''};U.view='editor';render()},
+  editNote:id=>{const n=S.notes.find(x=>x.id==id);if(!n)return;U.draft={...n,tags:n.tags.join(', ')};U.view='editor';render()},
+  favNote:id=>{const n=S.notes.find(x=>x.id==id);n.fav=!n.fav;persist();render(true)},
+  dCat:v=>{syncDraft();U.draft.cat=v;render(true)},
+  rmVerse:()=>{syncDraft();U.draft.verse='';render(true)},
+  saveNote:()=>{
+    syncDraft();const d=U.draft;
+    if(!d.title.trim()&&!d.body.trim()){A.go('notas');return}
+    const tags=d.tags.split(',').map(s=>s.trim()).filter(Boolean), title=d.title.trim()||'Sem título';
+    if(d.id){const n=S.notes.find(x=>x.id==d.id);Object.assign(n,{title,body:d.body,verse:d.verse,cat:d.cat,tags})}
+    else S.notes.unshift({id:Date.now(),title,body:d.body,verse:d.verse,cat:d.cat,tags,date:Date.now(),fav:false});
+    persist();U.cat='Todas';toast('Anotação salva');A.go('notas');
+  },
+  delNote:()=>{if(!confirm('Excluir esta anotação? Não dá para desfazer.'))return;S.notes=S.notes.filter(n=>n.id!=U.draft.id);persist();toast('Anotação excluída');A.go('notas')},
+  amen:id=>{S.amen[id]=!S.amen[id];persist();render(true)},
+  dark:()=>{S.dark=!S.dark;persist();render(true)},
+  invite:()=>shareText('Vem ler a Bíblia comigo no Lâmpada! '+location.href),
+  soon:()=>toast('Em breve'),
+  logout:()=>{if(confirm('Sair da sua conta neste aparelho?'))auth.signOut()},
+  authMode:v=>{syncAuth();U.auth.mode=v;U.auth.error='';U.auth.info='';render()},
+  authShow:()=>{syncAuth();U.auth.show=!U.auth.show;render();const p=document.getElementById('aPass');if(p){p.focus();p.setSelectionRange(p.value.length,p.value.length)}},
+  authReset:async()=>{
+    syncAuth();const a=U.auth;a.error='';a.info='';
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email.trim())){a.error='Digite seu e-mail acima para recuperar a senha.';render();return}
+    try{await auth.reset(a.email.trim());a.info='Enviamos um e-mail com o link para criar uma nova senha.'}
+    catch(e){a.error=AUTH_ERR[e&&e.code]||'Não foi possível enviar o e-mail agora.'}
+    render();
+  }
+};
+function syncDraft(){
+  if(!U.draft)return;
+  const g=id=>document.getElementById(id);
+  if(g('dTitle'))U.draft.title=g('dTitle').value;
+  if(g('dBody'))U.draft.body=g('dBody').value;
+  if(g('dTags'))U.draft.tags=g('dTags').value;
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el||el.disabled)return;
+  const fn=A[el.dataset.a];if(fn)fn(el.dataset.v,el);
+});
+document.addEventListener('submit',e=>{if(e.target.id==='authForm'){e.preventDefault();if(!U.auth.busy)submitAuth()}});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){
+    U.query=e.target.value;
+    document.getElementById('books').innerHTML=bookList();
+    document.getElementById('segWrap').style.display=U.query.trim()?'none':'grid';
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&U.sel!=null)A.closeSheet()});
+
+auth.init();
+</script>
+</body>
+</html>
