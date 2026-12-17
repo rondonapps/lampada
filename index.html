@@ -108,6 +108,35 @@ label:has(#q):focus-within{box-shadow:0 0 0 2px var(--accent)}
 .input{width:100%;height:50px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-size:16px;outline:0;transition:border-color .15s,box-shadow .15s}
 .input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .input::placeholder{color:var(--muted);opacity:.8}
+/* ---------- Computador ---------- */
+.desk-only{display:none!important}
+@media (min-width:1024px){
+  .mob-only{display:none!important}
+  .desk-only{display:flex!important}
+  #app{max-width:none;display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;border:0!important}
+  #app::before{left:-120px;top:-180px;width:560px;height:560px}
+  nav{grid-column:1;grid-row:1/3;display:flex!important;flex-direction:column;gap:4px;padding:26px 14px 18px;border-top:0;border-right:1px solid var(--line);background:transparent}
+  nav>button{flex-direction:row;justify-content:flex-start;gap:12px;height:46px;padding:0 14px;border-radius:14px;font-size:15px}
+  nav>button[aria-current="page"]{background:var(--surface2)}
+  nav .nav-brand{padding:0 12px 22px}
+  nav .nav-me{margin-top:auto;align-items:center;gap:10px;padding:12px;border-radius:16px;background:var(--surface);border:1px solid var(--line);text-align:left;width:100%}
+  #view{grid-column:2;grid-row:1}
+  #composer{grid-column:2;grid-row:2}
+  #sheetWrap{left:248px}
+  #view>.pad,#view>.fade>.pad,#view>.fade>div[style*="padding:6px 22px"],#view>.fade>form{max-width:820px;margin-left:auto;margin-right:auto;width:100%}
+  #view>.pad{padding-left:40px;padding-right:40px}
+  #view.split{overflow:hidden}
+  .split-wrap{display:flex;height:100%}
+  .pane-l{width:400px;flex-shrink:0;border-right:1px solid var(--line);overflow-y:auto}
+  .pane-r{flex:1;min-width:0;overflow-y:auto;display:flex;flex-direction:column}
+  .pane-r.chatpane{overflow:hidden}
+  .pane-scroll{flex:1;min-height:0;overflow-y:auto}
+  .pane-empty{margin:auto;text-align:center;padding:40px;max-width:360px}
+  .reader-wrap{max-width:720px;width:100%;margin:0 auto}
+  .home{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-areas:"hl wk" "vd wk" "vd fr" "cta fr" "nt fr";column-gap:26px;row-gap:20px;align-items:start;max-width:1180px!important;padding:40px 48px!important}
+  .home h1{font-size:42px!important}
+  .home .verse-big{font-size:28px!important}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -342,7 +371,7 @@ function handleProblem(h){
   return '';
 }
 const suggestHandle=name=>norm(name||'').replace(/[^a-z0-9]+/g,'.').replace(/^\.+|\.+$/g,'').slice(0,20);
-const SOC={on:false,loaded:false,profile:null,reqIn:[],reqOut:[],friendProfiles:{},unsubs:[],profUnsubs:{},chats:[],invitesIn:[],invitesOut:[],msgs:[]};
+const SOC={cleared:{},on:false,loaded:false,profile:null,reqIn:[],reqOut:[],friendProfiles:{},unsubs:[],profUnsubs:{},chats:[],invitesIn:[],invitesOut:[],msgs:[]};
 const socOK=()=>!!(fb&&fb.db&&USER);
 const myHandle=()=>SOC.profile&&SOC.profile.handle||'';
 const F=()=>fb.f;
@@ -353,7 +382,7 @@ function socErr(e){console.warn('Firestore',e);if(e&&e.code==='permission-denied
 function socialStop(){
   SOC.unsubs.forEach(u=>{try{u()}catch(_){}});Object.values(SOC.profUnsubs).forEach(u=>{try{u()}catch(_){}});
   stopMessages();
-  Object.assign(SOC,{on:false,loaded:false,profile:null,reqIn:[],reqOut:[],friendProfiles:{},unsubs:[],profUnsubs:{},chats:[],invitesIn:[],invitesOut:[],msgs:[]});
+  Object.assign(SOC,{on:false,loaded:false,profile:null,reqIn:[],reqOut:[],friendProfiles:{},unsubs:[],profUnsubs:{},chats:[],invitesIn:[],invitesOut:[],msgs:[],cleared:{}});
 }
 function socialStart(){
   if(!socOK()||SOC.on)return;
@@ -364,6 +393,7 @@ function socialStart(){
   SOC.unsubs.push(f.onSnapshot(f.query(f.collection(fb.db,'chats'),f.where('members','array-contains',me)),qs=>{SOC.chats=qs.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));publishProfile();afterSocialChange()},socErr));
   const inv=f.collection(fb.db,'groupInvites');
   SOC.unsubs.push(f.onSnapshot(f.query(inv,f.where('to','==',me)),qs=>{SOC.invitesIn=qs.docs.map(d=>({id:d.id,...d.data()}));afterSocialChange()},socErr));
+  SOC.unsubs.push(f.onSnapshot(f.doc(fb.db,'users',me,'meta','chats'),s=>{SOC.cleared=(s.exists()&&s.data().cleared)||{};afterSocialChange()},socErr));
   SOC.unsubs.push(f.onSnapshot(f.query(inv,f.where('from','==',me)),qs=>{SOC.invitesOut=qs.docs.map(d=>({id:d.id,...d.data()}));afterSocialChange()},socErr));
 }
 function friendIds(){
@@ -439,7 +469,10 @@ function inviteLink(){const h=myHandle();return location.origin+location.pathnam
 const tsMs=v=>v&&typeof v.toMillis==='function'?v.toMillis():(typeof v==='number'?v:(v&&v.seconds?v.seconds*1000:Date.now()));
 const dmId=(a,b)=>[a,b].sort().join('_');
 const chatRef=id=>F().doc(fb.db,'chats',id);
-function myChats(){return [...SOC.chats].sort((a,b)=>tsMs(b.updatedAt)-tsMs(a.updatedAt))}
+const clearedAt=id=>(SOC.cleared||{})[id]||0;
+/* conversa apagada por mim: some da lista até chegar mensagem nova */
+const chatVisible=c=>{const cl=clearedAt(c.id);return !cl||(c.lastMsg&&tsMs(c.lastMsg.at)>cl)};
+function myChats(){return SOC.chats.filter(chatVisible).sort((a,b)=>tsMs(b.updatedAt)-tsMs(a.updatedAt))}
 const myGroups=()=>SOC.chats.filter(c=>c.type==='group');
 function chatTitle(c){
   if(!c)return '';
@@ -451,7 +484,7 @@ function chatTitle(c){
 const chatOther=c=>(c.members||[]).find(m=>m!==USER.uid);
 function isUnread(c){
   const lm=c.lastMsg;if(!lm||lm.from===USER.uid)return false;
-  return tsMs(lm.at)>((S.chatRead||{})[c.id]||0);
+  return tsMs(lm.at)>Math.max((S.chatRead||{})[c.id]||0,clearedAt(c.id));
 }
 const unreadCount=()=>SOC.chats.filter(isUnread).length;
 const communityBadge=()=>unreadCount()+pendingIn().length+SOC.invitesIn.length;
@@ -470,7 +503,7 @@ function fmtWhen(ms){
 function lastPreview(c){
   const lm=c.lastMsg;if(!lm)return c.type==='group'?'Grupo criado':'Diga oi!';
   const who=lm.from===USER.uid?'Você: ':(c.type==='group'?`${String(lm.name||'').split(' ')[0]}: `:'');
-  return who+(lm.type==='note'?`Anotação · ${lm.text}`:lm.text);
+  return who+(lm.type==='note'?`Anotação · ${lm.text}`:lm.type==='verse'?`Versículo · ${lm.text}`:lm.text);
 }
 function chatAvatar(c,size=48){
   if(c.type==='group')return `<span class="avatar" style="width:${size}px;height:${size}px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-text)">${ic('users',size*.46,{sw:2})}</span>`;
@@ -482,7 +515,7 @@ function startMessages(id){
   const f=F(),q=f.query(f.collection(fb.db,'chats',id,'messages'),f.orderBy('at'),f.limitToLast(300));
   SOC.msgUnsub=f.onSnapshot(q,qs=>{
     SOC.msgs=qs.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));SOC.msgsLoaded=true;
-    if(U.view==='chat'&&U.chatId===id){const v=document.getElementById('view'),near=v.scrollHeight-v.scrollTop-v.clientHeight<160;render(true);if(near||!SOC.msgsScrolled){v.scrollTop=v.scrollHeight;SOC.msgsScrolled=true}markChatRead(id)}
+    if(U.view==='chat'&&U.chatId===id){let v=chatScroller();const near=v.scrollHeight-v.scrollTop-v.clientHeight<160;render(true);v=chatScroller();if(near||!SOC.msgsScrolled){v.scrollTop=v.scrollHeight;SOC.msgsScrolled=true}markChatRead(id)}
   },e=>{socErr(e);SOC.msgsLoaded=true;if(U.view==='chat')render(true)});
 }
 function stopMessages(){if(SOC.msgUnsub){try{SOC.msgUnsub()}catch(_){}}SOC.msgUnsub=null;SOC.msgChat=null;SOC.msgs=[];SOC.msgsScrolled=false}
@@ -498,13 +531,13 @@ async function openDm(uid){
 function openChat(id){
   if(U.view!=='chat')U.chatBack=U.view;
   U.chatId=id;U.view='chat';U.sel=null;SOC.msgsScrolled=false;startMessages(id);render();
-  const v=document.getElementById('view');v.scrollTop=v.scrollHeight;markChatRead(id);
+  const v=chatScroller();v.scrollTop=v.scrollHeight;markChatRead(id);
 }
 async function sendMessage(id,msg){
   const f=F(),b=f.writeBatch(fb.db);
   const ref=f.doc(f.collection(fb.db,'chats',id,'messages'));
   b.set(ref,{from:USER.uid,fromName:USER.name,...msg,at:f.serverTimestamp()});
-  b.update(chatRef(id),{lastMsg:{from:USER.uid,name:USER.name,type:msg.type,text:snip(msg.type==='note'?(msg.note.title||'Anotação'):msg.text,80),at:f.serverTimestamp()},updatedAt:f.serverTimestamp()});
+  b.update(chatRef(id),{lastMsg:{from:USER.uid,name:USER.name,type:msg.type,text:snip(msg.type==='note'?(msg.note.title||'Anotação'):msg.type==='verse'?msg.verse.ref:msg.text,80),at:f.serverTimestamp()},updatedAt:f.serverTimestamp()});
   await b.commit();
 }
 function noteMsg(n){
@@ -533,7 +566,7 @@ function vConversas(head){
       <button class="icon-btn" style="width:36px;height:36px" data-a="declineInvite" data-v="${esc(i.id)}" aria-label="Recusar convite">${ic('x',16,{sw:2})}</button>
     </div>`).join('')}</section>`:''}
   <section style="display:flex;flex-direction:column">
-    ${chats.length?chats.map(c=>{const un=isUnread(c);return `<button data-a="openChat" data-v="${esc(c.id)}" class="row" style="gap:12px;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;width:100%">
+    ${chats.length?chats.map(c=>{const un=isUnread(c),act=U.view==='chat'&&U.chatId===c.id;return `<button data-a="openChat" data-v="${esc(c.id)}" class="row" style="gap:12px;padding:12px ${act?'10px':'0'};margin:0 ${act?'-10px':'0'};border-radius:${act?'16px':'0'};border:0;border-bottom:1px solid ${act?'transparent':'var(--line)'};background:${act?'var(--surface2)':'transparent'};text-align:left;width:${act?'calc(100% + 20px)':'100%'}">
       ${chatAvatar(c)}
       <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
         <span class="between"><span style="font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(chatTitle(c))}</span><span style="font-size:12px;flex-shrink:0;${un?'color:var(--accent);font-weight:700':'color:var(--muted)'}">${c.lastMsg?fmtWhen(tsMs(c.lastMsg.at)):''}</span></span>
@@ -544,17 +577,27 @@ function vConversas(head){
 }
 function vChat(){
   const c=SOC.chats.find(x=>x.id===U.chatId);
-  const back=`<button class="icon-btn" style="color:var(--text)" data-a="chatBack" aria-label="Voltar">${ic('left',22,{sw:1.8})}</button>`;
+  const back=`<button class="icon-btn mob-only" style="color:var(--text)" data-a="chatBack" aria-label="Voltar">${ic('left',22,{sw:1.8})}</button>`;
   if(!c)return `<div class="fade"><div class="row" style="padding:14px 12px 6px">${back}</div><div class="pad" style="padding-top:0">${emptyCard('pen','Conversa indisponível','Você não participa mais desta conversa.','','')}</div></div>`;
   const isG=c.type==='group', me=USER.uid;
   let lastDay='',lastFrom='';
-  const msgs=SOC.msgs.map(m=>{
+  const cl=clearedAt(c.id);
+  const msgs=SOC.msgs.filter(m=>tsMs(m.at)>cl).map(m=>{
     const ms=tsMs(m.at),day=todayKey(new Date(ms)),mine=m.from===me;
     let sep='';if(day!==lastDay){lastDay=day;lastFrom='';const t=fmtWhen(ms);sep=`<div style="align-self:center;font-size:12px;font-weight:600;color:var(--muted);padding:10px 0 4px">${/:/.test(t)?'Hoje':t==='ontem'?'Ontem':t}</div>`}
     const showName=isG&&!mine&&m.from!==lastFrom;lastFrom=m.from;
     const time=new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
     const wrap=`align-self:${mine?'flex-end':'flex-start'};max-width:82%;display:flex;flex-direction:column;align-items:${mine?'flex-end':'flex-start'};gap:3px`;
     const nameTag=showName?`<span style="font-size:12px;font-weight:700;color:var(--accent-ink);padding:0 6px">${esc(m.fromName||'')}</span>`:'';
+    if(m.type==='verse'&&m.verse){
+      const v=m.verse,mm=/^(.+) (\d+):(\d+)$/.exec(v.ref||'');
+      return sep+`<div style="${wrap}">${nameTag}<div class="card" style="border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:230px;${mine?'border-color:var(--accent)':''}">
+        <span class="eyebrow" style="font-size:11px"><span class="dot"></span>Versículo${v.trans?' · '+esc(v.trans):''}</span>
+        <span class="serif" style="font-size:17px;line-height:1.55">${esc(v.text||'')}</span>
+        <span style="font-size:13px;font-weight:700;color:var(--accent-ink)">${esc(v.ref||'')}</span>
+        ${mm?`<button class="btn soft" style="height:36px;align-self:flex-start;margin-top:2px" data-a="openRef" data-book="${esc(mm[1])}" data-ch="${mm[2]}" data-verse="${mm[3]}">${ic('book',15)}Abrir na Bíblia</button>`:''}
+      </div><span class="muted" style="font-size:11px;padding:0 6px">${time}</span></div>`;
+    }
     if(m.type==='note'&&m.note){
       const n=m.note;
       return sep+`<div style="${wrap}">${nameTag}<div class="card" style="border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:230px;${mine?'border-color:var(--accent)':''}">
@@ -574,13 +617,16 @@ function vChat(){
     <button data-a="${isG?'goGroupInfo':'openFriend'}" data-v="${esc(isG?c.id:chatOther(c))}" class="row" style="flex:1;min-width:0;gap:10px;border:0;background:transparent;text-align:left;padding:0">
       ${chatAvatar(c,38)}<span style="min-width:0;display:flex;flex-direction:column"><span style="font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(chatTitle(c))}</span>${sub?`<span class="muted" style="font-size:12px">${sub}</span>`:''}</span>
     </button>
+    <button class="icon-btn" data-a="deleteChat" aria-label="Apagar conversa para você" title="Apagar conversa">${ic('trash',19)}</button>
   </div>
   <div style="flex:1;display:flex;flex-direction:column;gap:6px;padding:12px 14px 16px">
     ${!SOC.msgsLoaded?'<p class="muted" style="align-self:center;font-size:14px">Carregando…</p>':msgs||`<div style="margin:auto;text-align:center;padding:30px 20px"><p style="margin:0;font-size:16px;font-weight:700">${isG?'Grupo criado':'Comece a conversa'}</p><p class="muted" style="margin:6px 0 0;font-size:14px;line-height:1.5">Mande uma mensagem ou compartilhe uma anotação.</p></div>`}
   </div></div>`;
 }
 function renderComposer(){
-  const box=document.getElementById('composer');
+  const box=document.getElementById('composer'),slot=document.getElementById('composerSlot'),app=document.getElementById('app');
+  if(slot&&box.parentNode!==slot)slot.appendChild(box);
+  else if(!slot&&box.parentNode!==app)app.insertBefore(box,document.getElementById('sheetWrap'));
   if(!S||U.view!=='chat'||!SOC.chats.find(x=>x.id===U.chatId)){box.style.display='none';box.innerHTML='';return}
   if(box.dataset.chat===U.chatId&&box.innerHTML){box.style.display='';return}
   box.dataset.chat=U.chatId;box.style.display='';
@@ -604,15 +650,16 @@ function vPickNote(){
   </div></div>`;
 }
 function vShareNote(){
-  const n=S.notes.find(x=>x.id==U.shareNoteId);
+  const P=U.sharePayload||{},n=P.kind==='note'?S.notes.find(x=>x.id==P.noteId):null;
   const fs=friends(),gs=myGroups(),sent=U.shareSent||{};
   const row=(key,avatar,name,sub)=>`<div class="row" style="gap:12px;padding:10px 0;border-bottom:1px solid var(--line)">${avatar}
     <span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(name)}</span>${sub?`<span class="muted" style="font-size:13px">${sub}</span>`:''}</span>
-    ${sent[key]?`<span style="font-size:13px;font-weight:700;color:var(--accent)">Enviada</span>`:`<button class="btn" style="height:36px;padding:0 14px" data-a="shareTo" data-v="${esc(key)}">Enviar</button>`}</div>`;
+    ${sent[key]?`<span style="font-size:13px;font-weight:700;color:var(--accent)">${P.kind==='verse'?'Enviado':'Enviada'}</span>`:`<button class="btn" style="height:36px;padding:0 14px" data-a="shareTo" data-v="${esc(key)}">Enviar</button>`}</div>`;
   return `<div class="fade" style="display:flex;flex-direction:column;min-height:100%">
   <div class="row" style="padding:14px 12px 6px"><button class="icon-btn" style="color:var(--text)" data-a="go" data-v="${U.shareBack||'notas'}" aria-label="Voltar">${ic('left',22,{sw:1.8})}</button></div>
   <div class="pad" style="padding-top:0;gap:18px">
-    <div><h1>Enviar anotação</h1><p class="sub">${n?esc(n.title):''}</p></div>
+    <div><h1>${P.kind==='verse'?'Enviar versículo':'Enviar anotação'}</h1><p class="sub">${P.kind==='verse'?esc(P.ref):(n?esc(n.title):'')}</p></div>
+    ${P.kind==='verse'?`<div class="card" style="border-radius:20px;padding:16px 18px"><p class="serif" style="margin:0;font-size:17px;line-height:1.55">${esc(P.text)}</p></div>`:''}
     ${!socOK()?emptyCard('users','Conectando…','Aguarde a comunidade carregar.','',''):''}
     ${gs.length?`<section style="display:flex;flex-direction:column"><h2 style="margin-bottom:4px">Grupos</h2>${gs.map(g=>row('g:'+g.id,chatAvatar(g,40),g.name||'Grupo',`${(g.members||[]).length} membros`)).join('')}</section>`:''}
     <section style="display:flex;flex-direction:column"><h2 style="margin-bottom:4px">Amigos</h2>
@@ -863,10 +910,10 @@ function emptyCard(icon,title,text,btn,action){
 }
 function homeFriends(){
   const fs=socOK()&&SOC.loaded?friends():[];
-  if(!fs.length)return `<section style="display:flex;flex-direction:column;gap:12px"><h2>Leia com amigos</h2>
+  if(!fs.length)return `<section style="display:flex;flex-direction:column;gap:12px;grid-area:fr"><h2>Leia com amigos</h2>
     ${emptyCard('users','Ninguém por aqui ainda','Adicione amigos pelo @ para ver quem já leu hoje e manter a ofensiva juntos.','Adicionar amigos','goAdd')}</section>`;
   const done=fs.filter(f=>f.readToday).length;
-  return `<section style="display:flex;flex-direction:column;gap:12px">
+  return `<section style="display:flex;flex-direction:column;gap:12px;grid-area:fr">
     <div class="between"><h2>Amigos hoje</h2><button class="link" data-a="go" data-v="comunidade">Ver todos</button></div>
     <button class="card press" data-a="go" data-v="comunidade" style="text-align:left;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:12px">
       <span style="font-size:15px;font-weight:600">${done===fs.length?'Todos os seus amigos já leram hoje':`${done} de ${fs.length} ${fs.length===1?'amigo já leu':'amigos já leram'} hoje`}</span>
@@ -890,20 +937,20 @@ function vInicio(){
       <span style="width:32px;height:32px;border-radius:10px;${box};color:var(--accent-text);display:flex;align-items:center;justify-content:center">${done?ic('check',15,{sw:3}):''}</span></div>`}).join('');
   const st=streak(), vodFav=!!S.fav[vod().ref], isNew=!S.readDays.length&&!S.notes.length;
   const headline=readToday()?['Leitura de hoje feita.','Continue assim.']:isNew?['Que bom ter você aqui.','Comece sem pressa.']:['Um capítulo hoje.','Sem pressa.'];
-  return `<div class="pad fade" style="gap:18px;padding-top:20px">
-  <div class="between">
+  return `<div class="pad fade home" style="gap:18px;padding-top:20px">
+  <div class="between mob-only">
     <span class="wordmark" style="font-size:24px" aria-label="lâmpada">lâmpada<i aria-hidden="true"></i></span>
     <div class="row" style="gap:8px">
       <span title="Dias seguidos de leitura" style="display:flex;align-items:center;gap:5px;height:36px;padding:0 12px;border-radius:18px;background:var(--surface);border:1px solid var(--line);font-weight:800;font-size:15px;color:var(--flame)">${ic('flame',17,{fill:'currentColor'})}${st}</span>
     </div>
   </div>
-  <div style="margin-top:4px">
+  <div style="margin-top:4px;grid-area:hl">
     <p class="muted" style="margin:0;font-size:15px">${greet}, ${esc(firstName())}</p>
     <h1 style="margin-top:4px;font-size:30px">${headline[0]}<br><span style="color:var(--accent)">${headline[1]}</span></h1>
   </div>
-  <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:14px">
+  <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:14px;grid-area:vd">
     <p class="eyebrow"><span class="dot"></span>Versículo do dia</p>
-    <p class="serif" style="margin:0;font-size:21px;line-height:1.45">${esc(vod().text)}</p>
+    <p class="serif verse-big" style="margin:0;font-size:21px;line-height:1.45">${esc(vod().text)}</p>
     <div class="between">
       <span style="font-size:13px;font-weight:600;color:var(--accent-ink)">${vod().ref}</span>
       <div class="row" style="margin-right:-10px">
@@ -912,16 +959,16 @@ function vInicio(){
       </div>
     </div>
   </div>
-  <button class="press" data-a="continue" style="display:flex;align-items:center;gap:14px;padding:18px;border-radius:24px;border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-text);text-align:left;box-shadow:0 10px 30px var(--glow)">
+  <button class="press" data-a="continue" style="grid-area:cta;display:flex;align-items:center;gap:14px;padding:18px;border-radius:24px;border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-text);text-align:left;box-shadow:0 10px 30px var(--glow)">
     <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:17px;font-weight:800">${S.last?'Continuar leitura':'Começar a leitura'}</span><span style="font-size:13px;opacity:.75;font-weight:500">${S.last?`${esc(S.last.book)} ${S.last.chapter} · versículo ${S.last.verse}`:'Sugestão: Salmos 23'}</span></span>
     <span style="width:46px;height:46px;border-radius:50%;background:#111;color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic('right',22,{sw:2.4})}</span>
   </button>
-  <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:14px">
+  <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:14px;grid-area:wk">
     <div class="between"><span style="font-size:16px;font-weight:700">Sua semana</span><span class="muted" style="font-size:13px">${doneWeek} de 7 dias</span></div>
     <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">${week}</div>
     <p class="muted" style="margin:0;font-size:13px">${readToday()?`Você já leu hoje · ${st} ${st===1?'dia seguido':'dias seguidos'}`:st?`Leia hoje para manter seus ${st} ${st===1?'dia':'dias'} de ofensiva.`:'Leia um capítulo hoje para começar sua ofensiva.'}</p>
   </div>
-  <section style="display:flex;flex-direction:column;gap:12px">
+  <section style="display:flex;flex-direction:column;gap:12px;grid-area:nt">
     <div class="between"><h2>Últimas anotações</h2>${S.notes.length?'<button class="link" data-a="go" data-v="notas">Ver todas</button>':''}</div>
     ${S.notes.length?'':emptyCard('pen','Seu diário começa aqui','Guarde reflexões, orações e o que você aprender na leitura.','Escrever anotação','newNote')}
     ${S.notes.slice(0,2).map(n=>`<button class="card press" data-a="editNote" data-v="${n.id}" style="text-align:left;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:6px">
@@ -1026,7 +1073,7 @@ function vLeitor(){
   else body=`<div style="padding:10px 28px;display:flex;flex-direction:column;gap:14px" aria-busy="true">${[92,100,84,96,70,88].map(w=>`<span style="display:block;height:14px;width:${w}%;border-radius:7px;background:var(--surface2)"></span>`).join('')}</div>`;
   return `<div class="fade" style="display:flex;flex-direction:column;min-height:100%">
   <div class="between" style="padding:14px 12px 6px">
-    <button class="icon-btn" style="color:var(--text)" data-a="go" data-v="biblia" aria-label="Voltar aos livros">${ic('left',22,{sw:1.8})}</button>
+    <button class="icon-btn mob-only" style="color:var(--text)" data-a="go" data-v="biblia" aria-label="Voltar aos livros">${ic('left',22,{sw:1.8})}</button>
     <button data-a="goTrans" aria-label="Trocar tradução" style="height:40px;padding:0 12px;border:0;border-radius:10px;background:transparent;font-size:13px;font-weight:600;color:var(--muted)">${esc(curTrans().short)} ▾</button>
     <div class="row" style="gap:2px;background:var(--surface2);border-radius:12px;padding:2px">
       <button data-a="font" data-v="-1" aria-label="Diminuir texto" style="width:40px;height:40px;border:0;background:transparent;font-family:var(--serif);font-size:14px">A</button>
@@ -1239,16 +1286,40 @@ function renderSheet(){
       <button data-a="noteVerse">${ic('pen',21)}Anotar</button>
       <button data-a="shareVerse">${ic('share',21)}Compartilhar</button>
     </div>
+    ${socOK()?`<button class="btn" data-a="sendVerse" style="height:46px;justify-content:center">${ic('users',18)}Enviar para amigos ou grupos</button>`:''}
   </div>`;
 }
 
 /* ---------- Render ---------- */
 const VIEWS={chat:vChat,pickNote:vPickNote,shareNote:vShareNote,newChat:vNewChat,newGroup:vNewGroup,groupInfo:vGroupInfo,amigo:vAmigo,addFriend:vAddFriend,handle:vHandle,inicio:vInicio,biblia:vBiblia,capitulos:vCapitulos,traducoes:vTraducoes,leitor:vLeitor,notas:vNotas,editor:vEditor,comunidade:vComunidade,perfil:vPerfil};
 const TAB={chat:'comunidade',pickNote:'comunidade',shareNote:'notas',newChat:'comunidade',newGroup:'comunidade',groupInfo:'comunidade',amigo:'comunidade',addFriend:'comunidade',handle:'perfil',inicio:'inicio',biblia:'biblia',capitulos:'biblia',traducoes:'biblia',leitor:'biblia',notas:'notas',editor:'notas',comunidade:'comunidade',perfil:'perfil'};
+const DESK_MQ=window.matchMedia?matchMedia('(min-width: 1024px)'):null;
+const isDesk=()=>!!(DESK_MQ&&DESK_MQ.matches);
+if(DESK_MQ&&DESK_MQ.addEventListener)DESK_MQ.addEventListener('change',()=>{if(S)render(true)});
+const BIBLE_VIEWS=['biblia','capitulos','leitor'];
+const COM_VIEWS=['comunidade','chat','newChat','newGroup','groupInfo','pickNote','amigo','addFriend'];
+function splitHtml(){
+  if(BIBLE_VIEWS.includes(U.view)){
+    if(U.view!=='leitor')U.deskLeft=U.view;
+    if(chapterText(U.book,U.chapter)===undefined&&!U.deskLoading){U.deskLoading=true;loadBook(U.book).then(()=>{U.deskLoading=false;render(true)}).catch(()=>{U.deskLoading=false;U.loadError=true;render(true)})}
+    return `<div class="split-wrap"><div class="pane-l">${U.deskLeft==='capitulos'?vCapitulos():vBiblia()}</div><div class="pane-r"><div class="reader-wrap">${vLeitor()}</div></div></div>`;
+  }
+  if(COM_VIEWS.includes(U.view)){
+    let right;
+    if(U.view==='chat')return `<div class="split-wrap"><div class="pane-l">${vComunidade()}</div><div class="pane-r chatpane"><div class="pane-scroll" id="chatScroll">${vChat()}</div><div id="composerSlot"></div></div></div>`;
+    if(U.view==='comunidade')right=`<div class="pane-empty"><span class="avatar" style="width:64px;height:64px;margin:0 auto 14px;background:var(--surface2);color:var(--accent)">${ic('users',28,{sw:1.8})}</span><p style="margin:0;font-size:18px;font-weight:700">Escolha uma conversa</p><p class="muted" style="margin:8px 0 0;font-size:14px;line-height:1.5">Ou comece uma nova, crie um grupo e veja o perfil dos seus amigos por aqui.</p></div>`;
+    else right=VIEWS[U.view]();
+    return `<div class="split-wrap"><div class="pane-l">${vComunidade()}</div><div class="pane-r">${right}</div></div>`;
+  }
+  return null;
+}
+const chatScroller=()=>document.getElementById('chatScroll')||document.getElementById('view');
 function renderNav(){
   const tab=U.tab||'inicio',n=socOK()?communityBadge():0;
-  document.getElementById('nav').innerHTML=[['inicio','Início','home'],['biblia','Bíblia','bible'],['notas','Anotações','pen'],['comunidade','Comunidade','users'],['perfil','Perfil','user']]
-    .map(([k,l,i])=>`<button data-a="go" data-v="${k}" ${tab===k?'aria-current="page"':''} ${k==='comunidade'&&n?`aria-label="Comunidade, ${n} novidades"`:''}><span style="position:relative;display:flex">${ic(i,23)}${k==='comunidade'&&n?`<span style="position:absolute;top:-4px;right:-8px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--accent);color:var(--accent-text);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg)">${n>9?'9+':n}</span>`:''}</span>${l}</button>`).join('');
+  const brand=`<span class="nav-brand desk-only"><span class="wordmark" style="font-size:28px" aria-hidden="true">lâmpada<i></i></span></span>`;
+  const meCard=USER&&S?`<button class="nav-me desk-only" data-a="go" data-v="perfil"><span class="avatar" style="width:36px;height:36px;background:var(--surface2);font-size:13px">${esc(initials())}</span><span style="min-width:0;flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(USER.name)}</span>${myHandle()?`<span style="font-size:12px;color:var(--accent-ink)">@${esc(myHandle())}</span>`:''}</span><span style="display:flex;align-items:center;gap:3px;font-weight:800;color:var(--flame);font-size:14px">${ic('flame',15,{fill:'currentColor'})}${streak()}</span></button>`:'';
+  document.getElementById('nav').innerHTML=brand+[['inicio','Início','home'],['biblia','Bíblia','bible'],['notas','Anotações','pen'],['comunidade','Comunidade','users'],['perfil','Perfil','user']]
+    .map(([k,l,i])=>`<button data-a="go" data-v="${k}" ${tab===k?'aria-current="page"':''} ${k==='comunidade'&&n?`aria-label="Comunidade, ${n} novidades"`:''}><span style="position:relative;display:flex">${ic(i,23)}${k==='comunidade'&&n?`<span style="position:absolute;top:-4px;right:-8px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--accent);color:var(--accent-text);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg)">${n>9?'9+':n}</span>`:''}</span>${l}</button>`).join('')+meCard;
 }
 function render(keepScroll){
   const dark=S?S.dark:true;
@@ -1256,32 +1327,46 @@ function render(keepScroll){
   document.querySelector('meta[name=theme-color]').content=dark?'#0E0E10':'#FAF8F4';
   const view=document.getElementById('view'), top=view.scrollTop, nav=document.getElementById('nav');
   if(!S&&U.booting){
+    {const cb=document.getElementById('composer');if(cb&&view.contains(cb))document.getElementById('app').insertBefore(cb,document.getElementById('sheetWrap'))}
     view.dataset.screen='boot';nav.style.display='none';renderSheet();renderComposer();
     view.innerHTML=`<div style="min-height:100%;display:flex;align-items:center;justify-content:center"><span class="wordmark" style="font-size:44px" aria-label="Carregando lâmpada">lâmpada<i aria-hidden="true"></i></span></div>`;
     return;
   }
   if(!S){
+    {const cb=document.getElementById('composer');if(cb&&view.contains(cb))document.getElementById('app').insertBefore(cb,document.getElementById('sheetWrap'))}
     const again=view.dataset.screen==='auth';
     view.dataset.screen='auth';view.innerHTML=vAuth();nav.style.display='none';renderSheet();renderComposer();
     if(again){view.scrollTop=top;view.querySelectorAll('.fade').forEach(e=>e.classList.remove('fade'))}
     return;
   }
-  view.dataset.screen='app';nav.style.display=U.view==='chat'?'none':'';
-  view.innerHTML=VIEWS[U.view]();
-  if(keepScroll){view.scrollTop=top;view.querySelectorAll('.fade').forEach(e=>e.classList.remove('fade'))}
+  const desk=isDesk();
+  const cbox=document.getElementById('composer');
+  if(cbox&&view.contains(cbox))document.getElementById('app').insertBefore(cbox,document.getElementById('sheetWrap'));
+  view.dataset.screen='app';nav.style.display=(U.view==='chat'&&!desk)?'none':'';
+  const pl=view.querySelector('.pane-l'),pr=view.querySelector('.pane-r .pane-scroll')||view.querySelector('.pane-r');
+  const lTop=pl?pl.scrollTop:0,rTop=pr?pr.scrollTop:0,wasSplit=view.classList.contains('split');
+  const split=desk?splitHtml():null;
+  view.classList.toggle('split',!!split);
+  view.innerHTML=split||VIEWS[U.view]();
+  if(split){
+    const npl=view.querySelector('.pane-l'),npr=view.querySelector('.pane-r .pane-scroll')||view.querySelector('.pane-r');
+    if(npl&&wasSplit)npl.scrollTop=lTop;
+    if(npr)npr.scrollTop=keepScroll&&wasSplit?rTop:0;
+    view.querySelectorAll('.fade').forEach(e=>e.classList.remove('fade'));
+  }else if(keepScroll){view.scrollTop=top;view.querySelectorAll('.fade').forEach(e=>e.classList.remove('fade'))}
   else view.scrollTop=0;
-  const tab=TAB[(U.view==='traducoes'||U.view==='handle')?(U.prevView||TAB[U.view]):U.view]||'inicio';
+  const tab=U.view==='shareNote'?(TAB[U.shareBack]||'notas'):(TAB[(U.view==='traducoes'||U.view==='handle')?(U.prevView||TAB[U.view]):U.view]||'inicio');
   U.tab=tab;renderNav();
   renderSheet();renderComposer();
 }
 
 /* ---------- Ações ---------- */
 const A={
-  go:v=>{if(v!=='chat'&&!['groupInfo','pickNote'].includes(v))stopMessages();U.view=v;U.sel=null;U.showColors=false;U.draft=null;render()},
+  go:v=>{if(v!=='chat'&&!['groupInfo','pickNote'].includes(v))stopMessages();if(v==='biblia'&&isDesk()&&S.last&&!BIBLE_VIEWS.includes(U.view)){U.book=S.last.book;U.chapter=S.last.chapter}U.view=v;U.sel=null;U.showColors=false;U.draft=null;render()},
   continue:()=>S.last?openBook(S.last.book,S.last.chapter,null):openBook('Salmos',23),
   openRef:(_,el)=>{if(!el.dataset.ch){A.pickBook(_,el);return}openBook(el.dataset.book,+el.dataset.ch,+el.dataset.verse||null)},
   testament:v=>{U.testament=v;render(true)},
-  sel:v=>{v=+v;U.focus=null;U.sel=U.sel===v?null:v;U.showColors=false;S.last.verse=v;persist();render(true)},
+  sel:v=>{v=+v;if(U.view!=='leitor')U.view='leitor';U.focus=null;U.sel=U.sel===v?null:v;U.showColors=false;S.last.verse=v;persist();render(true)},
   closeSheet:()=>{U.sel=null;U.showColors=false;render(true)},
   colors:()=>{U.showColors=!U.showColors;renderSheet()},
   hl:k=>{const ref=`${U.book} ${U.chapter}:${U.sel}`;if(S.hl[ref]===k)delete S.hl[ref];else S.hl[ref]=k;persist();render(true)},
@@ -1325,7 +1410,7 @@ const A={
   openChat:id=>openChat(id),
   openDm:uid=>openDm(uid),
   chatBack:()=>{const b=U.chatBack&&!['chat','groupInfo','pickNote'].includes(U.chatBack)?U.chatBack:'comunidade';A.go(b)},
-  backToChat:()=>{U.view='chat';render();const v=document.getElementById('view');v.scrollTop=v.scrollHeight},
+  backToChat:()=>{U.view='chat';render();const v=chatScroller();v.scrollTop=v.scrollHeight},
   goNewChat:()=>{U.view='newChat';render()},
   goNewGroup:()=>{U.pick={};U.groupName='';U.groupErr='';U.view='newGroup';render()},
   goGroupInfo:()=>{U.pick={};U.view='groupInfo';render()},
@@ -1337,12 +1422,18 @@ const A={
   saveSharedNote:id=>{const m=SOC.msgs.find(x=>x.id===id);if(!m||!m.note)return;const n=m.note;
     S.notes.unshift({id:Date.now(),title:n.title||'Anotação',body:n.body||'',verse:n.verse||'',verseText:n.verseText||'',cat:CATS.includes(n.cat)?n.cat:'Reflexões',tags:['de '+String(m.fromName||'amigo').split(' ')[0].toLowerCase()],date:Date.now(),fav:false});
     persist();toast('Salva nas suas anotações')},
-  shareNote:()=>{syncDraft();const d=U.draft;if(!d||!d.id)return;A.saveNote(true);U.shareNoteId=d.id;U.shareSent={};U.shareBack='notas';U.view='shareNote';render()},
-  shareTo:async key=>{const n=S.notes.find(x=>x.id==U.shareNoteId);if(!n||!socOK())return;
+  shareNote:()=>{syncDraft();const d=U.draft;if(!d||!d.id)return;A.saveNote(true);U.sharePayload={kind:'note',noteId:d.id};U.shareSent={};U.shareBack='notas';U.view='shareNote';render()},
+  sendVerse:()=>{const t=(chapterText(U.book,U.chapter)||[])[U.sel-1]||'';if(!t)return;
+    U.sharePayload={kind:'verse',ref:`${U.book} ${U.chapter}:${U.sel}`,text:t,trans:curTrans().short};U.shareSent={};U.shareBack='leitor';U.sel=null;U.showColors=false;U.view='shareNote';render()},
+  deleteChat:async()=>{const c=SOC.chats.find(x=>x.id===U.chatId);if(!c)return;
+    if(!confirm(`Apagar a conversa${c.type==='group'?' do grupo':''} com ${chatTitle(c)}?\n\nAs mensagens somem só para você. ${c.type==='group'?'Os outros membros':'A outra pessoa'} continua vendo tudo.`))return;
+    try{await F().setDoc(F().doc(fb.db,'users',USER.uid,'meta','chats'),{cleared:{[c.id]:Date.now()}},{merge:true});SOC.cleared[c.id]=Date.now();stopMessages();toast('Conversa apagada para você');U.comTab='conversas';A.go('comunidade')}
+    catch(e){socErr(e);toast('Não foi possível apagar agora.')}},
+  shareTo:async key=>{const P=U.sharePayload||{},n=P.kind==='note'?S.notes.find(x=>x.id==P.noteId):null;if((P.kind==='note'&&!n)||!socOK())return;
     try{const [t,id]=[key.slice(0,1),key.slice(2)];
       let chat=t==='g'?id:dmId(USER.uid,id);
       if(t==='f'&&!SOC.chats.some(c=>c.id===chat)){try{await F().setDoc(chatRef(chat),{type:'dm',members:[USER.uid,id].sort(),memberNames:{[USER.uid]:USER.name,[id]:(friends().find(x=>x.uid===id)||{}).name||''},updatedAt:F().serverTimestamp()})}catch(_){}}
-      await sendMessage(chat,noteMsg(n));U.shareSent=Object.assign(U.shareSent||{},{[key]:true});render(true)
+      await sendMessage(chat,P.kind==='verse'?{type:'verse',text:P.ref,verse:{ref:P.ref,text:String(P.text).slice(0,1500),trans:P.trans||''}}:noteMsg(n));U.shareSent=Object.assign(U.shareSent||{},{[key]:true});render(true)
     }catch(e){socErr(e);toast('Não foi possível enviar.')}},
   inviteMore:async()=>{const c=SOC.chats.find(x=>x.id===U.chatId);const uids=Object.keys(U.pick||{}).filter(k=>U.pick[k]);if(!c||!uids.length)return;
     try{await sendInvites(c,uids);U.pick={};toast(uids.length===1?'Convite enviado':'Convites enviados');render(true)}catch(e){socErr(e);toast('Não foi possível convidar.')}},
